@@ -86,6 +86,19 @@
   .fold > summary:has(.sum)::after { margin-left: 0; }
   .fold[open] > summary::after { transform: rotate(-135deg); margin-bottom: -3px; }
   .fold[open] > summary { margin-bottom: 4px; }
+  .step { margin-top: 16px; }
+  .step + .step { padding-top: 14px; border-top: 1px solid var(--line); }
+  .step-head { display: flex; align-items: center; gap: 10px; }
+  .step-head h2, .step-head h3 { margin: 0; color: var(--text); }
+  .num { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font: .75rem var(--mono); color: #1a1714;
+    background: radial-gradient(circle at 35% 30%, #ffd27a, var(--accent-2) 60%, #b86f10); box-shadow: 0 1px 2px #000a, inset 0 -1px 1px #0004; }
+  .step.done .num { background: radial-gradient(circle at 35% 30%, #b9f08a, #5fae3a 60%, #2f6a1c); font-size: 0; }
+  .step.done .num::before { content: '✓'; font-size: .8rem; }
+  .step.locked { opacity: .45; }
+  .step.done #libInfo { margin-bottom: 0; }
+  .step-done { display: flex; align-items: center; gap: 10px; margin-top: 10px; font: .78rem var(--mono); color: var(--dim); }
+  .step-done span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #setup .step-head { margin-bottom: 4px; }
   .owner { margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--line); }
   .owner > summary h3 { font-size: .95rem; }
   #radarFold { margin-top: 18px; }
@@ -189,7 +202,8 @@
 
   <!-- Step 1: sign in -->
   <section id="setup" class="card hidden">
-    <h2>Sign in</h2>
+    <div class="step-head"><span class="num">1</span><h2>Sign in</h2></div>
+    <p class="dim">Then connect the music folder and load the song list you were sent.</p>
     <div id="clientIdBox">
       <label for="clientId">Application (client) ID</label>
       <input type="text" id="clientId" placeholder="00000000-0000-0000-0000-000000000000" autocomplete="off">
@@ -202,11 +216,21 @@
   <section class="card">
     <details class="fold" id="libFold">
     <summary><h2>Music library</h2><span class="sum" id="libSummary"></span></summary>
-    <p id="libInfo" class="dim"></p>
-    <button class="btn" id="import">Load song list file</button>
-    <input type="file" id="importFile" accept=".json,application/json" class="hidden">
-    <label for="shareLink">OneDrive share link</label>
-    <input type="text" id="shareLink" placeholder="https://1drv.ms/f/…" autocomplete="off">
+    <div class="step" id="stepLink">
+      <div class="step-head"><span class="num">2</span><h3>Connect the music folder</h3></div>
+      <div id="linkEdit">
+        <label for="shareLink">OneDrive link to the shared music folder</label>
+        <input type="text" id="shareLink" placeholder="https://1drv.ms/f/…" autocomplete="off">
+        <button class="btn primary" id="connect">Connect</button>
+      </div>
+      <div class="step-done" id="linkDone"><span id="linkShort"></span><button class="btn small" id="changeLink">Change</button></div>
+    </div>
+    <div class="step" id="stepList">
+      <div class="step-head"><span class="num">3</span><h3>Load the song list</h3></div>
+      <p id="libInfo" class="dim"></p>
+      <button class="btn" id="import">Load song list file</button>
+      <input type="file" id="importFile" accept=".json,application/json" class="hidden">
+    </div>
     <details class="fold owner" id="scanFold">
       <summary><h3>Update list</h3><span class="sum">for the owner</span></summary>
       <p class="dim">Scan the shared folder after adding music, read the new songs' details, then save the list and send the file to your friends.</p>
@@ -220,7 +244,7 @@
     </details>
   </section>
 
-  <section class="card">
+  <section class="card" id="modeCard">
     <details class="fold" id="modeFold">
     <summary><h2>Game mode</h2><span class="sum" id="modeSummary"></span></summary>
     <label for="fLetters">Artist letter, as in the folders (e.g. T, or A-F, or # for digits)</label>
@@ -432,8 +456,8 @@ const shareId = link => 'u!' + btoa(unescape(encodeURIComponent(link))).replace(
 async function openShare() {
   const link = $('shareLink').value.trim();
   if (!link) throw new Error('Paste the OneDrive share link first.');
-  store.set('shareLink', link);
   const root = await graph('/shares/' + shareId(link) + '/driveItem?$select=id,parentReference', { Prefer: 'redeemSharingLink' });
+  store.set('shareLink', link);
   store.set('redeemed', link);
   return root;
 }
@@ -593,6 +617,25 @@ function exportLib() {
   a.download = 'index.json';
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+// Checks the pasted link by opening it once; only a working link counts as connected.
+let editingLink = false;
+async function connect() {
+  error('');
+  $('connect').disabled = true;
+  $('connect').textContent = 'Connecting…';
+  try {
+    await openShare();
+    editingLink = false;
+  } catch (e) {
+    error(/invalid|not found|access|denied|malformed/i.test(e.message)
+      ? 'This link does not open a folder for your account. Check that it is the full link and shared with "Anyone with the link".'
+      : e.message);
+  }
+  $('connect').disabled = false;
+  $('connect').textContent = 'Connect';
+  render();
 }
 
 // Loads a song list someone sent you (or one you saved earlier) and keeps it in this browser.
@@ -1153,7 +1196,18 @@ function render() {
   show('retry', noYear && !unread && !detailsRunning);
   $('retry').textContent = 'Try again for the ' + noYear.toLocaleString() + ' songs without a year';
   $('export').disabled = !n || detailsRunning;
-  $('import').classList.toggle('primary', !n);
+  // Setup runs in order: folder link first, then the song list; the game unlocks when both are there.
+  const linked = !!store.get('shareLink');
+  show('linkEdit', !linked || editingLink);
+  show('linkDone', linked && !editingLink);
+  $('linkShort').textContent = 'Connected · ' + (store.get('shareLink') || '').replace(/^https?:\/\//, '').slice(0, 26) + '…';
+  $('stepLink').classList.toggle('done', linked && !editingLink);
+  $('stepList').classList.toggle('locked', !linked);
+  $('stepList').classList.toggle('done', !!n);
+  $('import').disabled = !linked;
+  $('import').classList.toggle('primary', linked && !n);
+  show('scanFold', linked);
+  show('modeCard', signedIn && linked && !!n);
   // Keep the owner tools open while a scan's details are still being read.
   if (unread || detailsRunning) $('scanFold').open = true;
   $('details').disabled = !n || (!unread && !detailsRunning);
@@ -1162,10 +1216,10 @@ function render() {
       + (unread ? ', details not read yet for ' + unread.toLocaleString() : '')
       + (unreadable ? ', ' + unreadable.toLocaleString() + ' could not be read' : '')
       + (lib.scanned ? ' · scanned ' + lib.scanned : '')
-    : 'No song list yet. Load the song list file you were sent; it is then kept in this browser.';
-  $('libSummary').textContent = n ? n.toLocaleString() + ' songs' + (unread ? ' · details missing' : '') : 'not scanned';
+    : linked ? 'Load the song list file you were sent. It is then kept in this browser.' : 'Connect the music folder first.';
+  $('libSummary').textContent = n ? n.toLocaleString() + ' songs' + (unread ? ' · details missing' : '') : 'no song list';
   // The library section opens by itself while there is work to do there; otherwise it remembers its state.
-  $('libFold').open = !n || !!unread || detailsRunning || store.get('fold.libFold') === true;
+  $('libFold').open = !linked || editingLink || !n || !!unread || detailsRunning || store.get('fold.libFold') === true;
   updateMatches();
   // Show which other file types the scan ignored, so a missing format is easy to spot.
   const other = Object.entries(lib.skipped || {}).sort((a, b) => b[1] - a[1]).slice(0, 8);
@@ -1183,6 +1237,9 @@ $('retry').onclick = () => {
 };
 ['fLetters', 'fFrom', 'fTo', 'fRange', 'fGenre'].forEach(id => { $(id).oninput = updateMatches; if (store.get(id) !== null) $(id).value = store.get(id); });
 $('export').onclick = exportLib;
+$('connect').onclick = connect;
+$('shareLink').onkeydown = e => { if (e.key === 'Enter') connect(); };
+$('changeLink').onclick = () => { editingLink = true; $('shareLink').value = store.get('shareLink') || ''; render(); $('shareLink').focus(); };
 $('import').onclick = () => $('importFile').click();
 $('importFile').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) importLib(f); };
 $('start').onclick = startGame;
