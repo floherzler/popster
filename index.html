@@ -309,7 +309,8 @@ const CLIENT_ID = '';
 const AUTH = 'https://login.microsoftonline.com/consumers/oauth2/v2.0';
 const GRAPH = 'https://graph.microsoft.com/v1.0';
 const SCOPE = 'Files.Read.All offline_access';
-const REDIRECT = location.origin + location.pathname;
+// Always the folder address, so /popster/ and /popster/index.html need only one registered redirect URI.
+const REDIRECT = location.origin + location.pathname.replace(/index\.html$/, '');
 const AUDIO_EXT = /\.(mp3|m4a|aac|flac|ogg|opus|wav)$/i;
 
 const $ = id => document.getElementById(id);
