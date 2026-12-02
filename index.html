@@ -86,6 +86,8 @@
   .fold > summary:has(.sum)::after { margin-left: 0; }
   .fold[open] > summary::after { transform: rotate(-135deg); margin-bottom: -3px; }
   .fold[open] > summary { margin-bottom: 4px; }
+  .owner { margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .owner > summary h3 { font-size: .95rem; }
   #radarFold { margin-top: 18px; }
   #radarFold > summary h3 { color: var(--text); }
   #radarFold p { margin-top: 10px; }
@@ -201,20 +203,20 @@
     <details class="fold" id="libFold">
     <summary><h2>Music library</h2><span class="sum" id="libSummary"></span></summary>
     <p id="libInfo" class="dim"></p>
+    <button class="btn" id="import">Load song list file</button>
+    <input type="file" id="importFile" accept=".json,application/json" class="hidden">
     <label for="shareLink">OneDrive share link</label>
     <input type="text" id="shareLink" placeholder="https://1drv.ms/f/…" autocomplete="off">
-    <label for="folder">Subfolder in the share (empty = whole share)</label>
-    <input type="text" id="folder" value="Musik">
-    <div class="row">
-      <button class="btn" id="scan">Scan library</button>
-      <button class="btn" id="details" disabled>Read song details</button>
-    </div>
-    <button class="btn hidden" id="retry">Try again for songs without a year</button>
-    <div class="row">
-      <button class="btn" id="export" disabled>Save song list</button>
-      <button class="btn" id="import">Load song list</button>
-    </div>
-    <input type="file" id="importFile" accept=".json,application/json" class="hidden">
+    <details class="fold owner" id="scanFold">
+      <summary><h3>Update list</h3><span class="sum">for the owner</span></summary>
+      <p class="dim">Scan the shared folder after adding music, read the new songs' details, then save the list and send the file to your friends.</p>
+      <div class="row">
+        <button class="btn" id="scan">Scan library</button>
+        <button class="btn" id="details" disabled>Read song details</button>
+      </div>
+      <button class="btn hidden" id="retry">Try again for songs without a year</button>
+      <button class="btn" id="export" disabled>Save song list file</button>
+    </details>
     </details>
   </section>
 
@@ -443,11 +445,7 @@ async function scan() {
   try {
     const root = await openShare();
     const driveId = root.parentReference.driveId;
-    const folder = $('folder').value.trim().replace(/^\/+|\/+$/g, '');
-    store.set('folder', folder);
-    const top = folder
-      ? await graph('/drives/' + driveId + '/items/' + root.id + ':/' + folder.split('/').map(encodeURIComponent).join('/') + ':?$select=id')
-      : root;
+    const top = root;
 
     const tracks = [], queue = [{ id: top.id, path: '' }], skipped = {};
     let running = 0, done = 0;
@@ -587,10 +585,10 @@ function upgradeLib() {
   }
 }
 
-// The saved list also carries the share link and folder, so a friend only needs this one file.
+// The saved list also carries the share link, so a friend only needs this one file.
 function exportLib() {
   const a = document.createElement('a');
-  const out = { ...lib, share: $('shareLink').value.trim() || undefined, folder: $('folder').value.trim() };
+  const out = { ...lib, share: $('shareLink').value.trim() || undefined };
   a.href = URL.createObjectURL(new Blob([JSON.stringify(out)], { type: 'application/json' }));
   a.download = 'index.json';
   a.click();
@@ -603,7 +601,6 @@ async function importLib(file) {
   try { data = JSON.parse(await file.text()); } catch { return error('That file is not a song list.'); }
   if (!data || !data.driveId || !Array.isArray(data.tracks)) return error('That file is not a song list.');
   if (data.share) { $('shareLink').value = data.share; store.set('shareLink', data.share); }
-  if (typeof data.folder === 'string') { $('folder').value = data.folder; store.set('folder', data.folder); }
   delete data.share; delete data.folder;
   lib = data;
   upgradeLib();
@@ -1156,13 +1153,16 @@ function render() {
   show('retry', noYear && !unread && !detailsRunning);
   $('retry').textContent = 'Try again for the ' + noYear.toLocaleString() + ' songs without a year';
   $('export').disabled = !n || detailsRunning;
+  $('import').classList.toggle('primary', !n);
+  // Keep the owner tools open while a scan's details are still being read.
+  if (unread || detailsRunning) $('scanFold').open = true;
   $('details').disabled = !n || (!unread && !detailsRunning);
   $('libInfo').textContent = n
     ? n.toLocaleString() + ' songs, ' + dated.toLocaleString() + ' with a year'
       + (unread ? ', details not read yet for ' + unread.toLocaleString() : '')
       + (unreadable ? ', ' + unreadable.toLocaleString() + ' could not be read' : '')
       + (lib.scanned ? ' · scanned ' + lib.scanned : '')
-    : 'No song list yet. Load one you were sent, or scan the share once; the list is kept in this browser.';
+    : 'No song list yet. Load the song list file you were sent; it is then kept in this browser.';
   $('libSummary').textContent = n ? n.toLocaleString() + ' songs' + (unread ? ' · details missing' : '') : 'not scanned';
   // The library section opens by itself while there is work to do there; otherwise it remembers its state.
   $('libFold').open = !n || !!unread || detailsRunning || store.get('fold.libFold') === true;
@@ -1193,14 +1193,14 @@ $('unreveal').onclick = () => reveal(false);
 $('restart').onclick = () => { audio.currentTime = 0; audio.play().catch(() => {}); };
 $('quit').onclick = render;
 // Remember only folds the user opened or closed, not ones the app opened by itself.
-['libFold', 'modeFold', 'radarFold'].forEach(id => $(id).querySelector('summary').addEventListener('click', () => store.set('fold.' + id, !$(id).open)));
+['libFold', 'modeFold', 'radarFold', 'scanFold'].forEach(id => $(id).querySelector('summary').addEventListener('click', () => store.set('fold.' + id, !$(id).open)));
 $('modeFold').open = store.get('fold.modeFold') === true;
 $('radarFold').open = store.get('fold.radarFold') === true;
+$('scanFold').open = store.get('fold.scanFold') === true;
 
 (async function init() {
   $('clientId').value = store.get('clientId') || '';
   $('shareLink').value = store.get('shareLink') || '';
-  if (store.get('folder') !== null) $('folder').value = store.get('folder');
   try { await completeSignIn(); } catch (e) { error(e.message); }
   // A list scanned on this device wins; otherwise use an index.json shipped next to the page.
   try { lib = (await loadLib()) || lib; } catch {}
