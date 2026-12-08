@@ -26,6 +26,7 @@ function render() {
   $('import').classList.toggle('primary', linked && !n);
   show('scanFold', linked);
   show('modeCard', signedIn && linked && !!n);
+  syncYearSlider();
   // Once set up, the selector switches between the game's start page and the player.
   const ready = signedIn && linked && !!n, home = !ready || tab === 'game';
   show('tabs', ready);
@@ -65,6 +66,7 @@ $('retry').onclick = () => {
   readDetails();
 };
 ['fLetters', 'fFrom', 'fTo', 'fRange', 'fGenre'].forEach(id => { $(id).oninput = updateMatches; if (store.get(id) !== null) $(id).value = store.get(id); });
+$('yFrom').oninput = $('yTo').oninput = onYearSlide;
 $('export').onclick = exportLib;
 $('connect').onclick = connect;
 $('shareLink').onkeydown = e => { if (e.key === 'Enter') connect(); };

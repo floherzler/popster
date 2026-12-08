@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Share+Tech+Mono&display=swap">
 <title>Popstar</title>
-<link rel="stylesheet" href="css/app.css?v=3">
+<link rel="stylesheet" href="css/app.css?v=4">
 </head>
 <body>
 <main>
@@ -72,12 +72,14 @@
     <summary><h2>Game mode</h2><span class="sum" id="modeSummary"></span></summary>
     <label for="fLetters">Artist letter, as in the folders (e.g. T, or A-F, or # for digits)</label>
     <input type="text" id="fLetters" placeholder="any">
-    <div class="row">
-      <div><label for="fFrom">Year from</label><input type="number" id="fFrom" placeholder="any" min="1900" max="2100"></div>
-      <div><label for="fTo">Year to</label><input type="number" id="fTo" placeholder="any" min="1900" max="2100"></div>
+    <div class="year-head"><label for="yFrom">Years</label><span class="year-val" id="yearVal">any year</span></div>
+    <div class="dual" id="yearDual">
+      <input type="range" id="yFrom" step="1" aria-label="Year from">
+      <input type="range" id="yTo" step="1" aria-label="Year to">
     </div>
-    <label for="fRange">Years</label>
-    <select id="fRange"><option value="in">inside this range</option><option value="out">outside this range</option></select>
+    <div class="year-ends"><span id="yearLo"></span><span id="yearHi"></span></div>
+    <input type="hidden" id="fFrom"><input type="hidden" id="fTo">
+    <select aria-label="Inside or outside the years" id="fRange"><option value="in">inside this range</option><option value="out">outside this range</option></select>
     <label for="fGenre">Genre contains</label>
     <input type="text" id="fGenre" placeholder="any">
     </details>
@@ -209,14 +211,14 @@
   </div>
 </div>
 
-<script src="js/core.js?v=3"></script>
-<script src="js/tags.js?v=3"></script>
-<script src="js/library.js?v=3"></script>
-<script src="js/game.js?v=3"></script>
-<script src="js/player.js?v=3"></script>
-<script src="js/keys.js?v=3"></script>
-<script src="js/turntable.js?v=3"></script>
-<script src="js/charts.js?v=3"></script>
-<script src="js/app.js?v=3"></script>
+<script src="js/core.js?v=4"></script>
+<script src="js/tags.js?v=4"></script>
+<script src="js/library.js?v=4"></script>
+<script src="js/game.js?v=4"></script>
+<script src="js/player.js?v=4"></script>
+<script src="js/keys.js?v=4"></script>
+<script src="js/turntable.js?v=4"></script>
+<script src="js/charts.js?v=4"></script>
+<script src="js/app.js?v=4"></script>
 </body>
 </html>

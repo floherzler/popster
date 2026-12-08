@@ -253,3 +253,21 @@ body.has-dock main { padding-bottom: 104px; }
 .dock-title { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dock-artist { font-size: .8rem; color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 button.btn.icon { flex: none; width: 46px; height: 42px; margin: 0 0 4px; padding: 0; display: grid; place-items: center; }
+
+/* Year range: one recessed track with two knobs; the lit part shows the years that play */
+.year-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-top: 14px; }
+.year-head label { margin: 0; }
+.year-val { font: .95rem var(--mono); color: var(--lcd); text-shadow: 0 0 8px #ffb34766; }
+.dual { position: relative; height: 34px; margin: 6px 0 0; --a: 0%; --b: 100%; }
+.dual::before { content: ''; position: absolute; left: 13px; right: 13px; top: 14px; height: 6px; border-radius: 3px; box-shadow: inset 0 1px 2px #000, 0 1px 0 #ffffff14;
+  background: linear-gradient(90deg, #070605 var(--a), var(--lcd) var(--a) var(--b), #070605 var(--b)); }
+.dual.outside::before { background: linear-gradient(90deg, var(--lcd) var(--a), #070605 var(--a) var(--b), var(--lcd) var(--b)); }
+.dual input { position: absolute; left: 0; top: 4px; width: 100%; height: 26px; margin: 0; background: none; pointer-events: none; -webkit-appearance: none; appearance: none; }
+.dual input::-webkit-slider-runnable-track { height: 26px; background: none; }
+.dual input::-moz-range-track { background: none; }
+.dual input::-webkit-slider-thumb { pointer-events: auto; -webkit-appearance: none; width: 26px; height: 26px; border-radius: 50%; border: 1px solid #0b0a09; cursor: grab;
+  background: radial-gradient(circle, #0000 0 3px, #0000 3px), radial-gradient(circle at 40% 35%, #fff, #cfc9bd 55%, #8d877b); box-shadow: 0 3px 5px #000a, inset 0 -2px 2px #0003; }
+.dual input::-moz-range-thumb { pointer-events: auto; width: 26px; height: 26px; border-radius: 50%; border: 1px solid #0b0a09; cursor: grab;
+  background: radial-gradient(circle at 40% 35%, #fff, #cfc9bd 55%, #8d877b); box-shadow: 0 3px 5px #000a, inset 0 -2px 2px #0003; }
+.year-ends { display: flex; justify-content: space-between; font: .7rem var(--mono); color: var(--dim); padding: 0 4px; }
+#fRange { margin-top: 10px; }

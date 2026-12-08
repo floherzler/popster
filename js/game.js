@@ -45,6 +45,42 @@ function matches(t, f) {
   return true;
 }
 
+/* Year range: two thumbs on one track. A thumb at either end means "no limit" on that side, so
+   very old songs below the track's start still count. The lit part shows which years play. */
+function yearBounds() {
+  let lo = 9999, hi = 0;
+  for (const t of lib.tracks) if (validYear(t[2])) { if (t[2] < lo) lo = t[2]; if (t[2] > hi) hi = t[2]; }
+  return hi ? [Math.max(1920, lo), hi] : [1950, 2025];
+}
+function syncYearSlider() {
+  const [lo, hi] = yearBounds();
+  for (const id of ['yFrom', 'yTo']) { $(id).min = lo; $(id).max = hi; }
+  $('yFrom').value = Math.max(lo, parseInt($('fFrom').value, 10) || lo);
+  $('yTo').value = Math.min(hi, parseInt($('fTo').value, 10) || hi);
+  $('yearLo').textContent = lo; $('yearHi').textContent = hi;
+  paintYears();
+}
+function paintYears() {
+  const lo = +$('yFrom').min, hi = +$('yFrom').max, a = +$('yFrom').value, b = +$('yTo').value, span = hi - lo || 1;
+  const box = $('yearDual');
+  box.style.setProperty('--a', (a - lo) / span * 100 + '%');
+  box.style.setProperty('--b', (b - lo) / span * 100 + '%');
+  box.classList.toggle('outside', $('fRange').value === 'out');
+  // When both thumbs sit at the top end, the lower one must be on top or it could not be dragged back.
+  $('yFrom').style.zIndex = a >= hi - span * .02 ? 2 : '';
+  const from = $('fFrom').value, to = $('fTo').value;
+  $('yearVal').textContent = !from && !to ? 'any year' : from && to ? (from === to ? from : from + ' – ' + to) : from ? 'from ' + from : 'until ' + to;
+}
+function onYearSlide(e) {
+  const lo = +$('yFrom').min, hi = +$('yFrom').max;
+  let a = +$('yFrom').value, b = +$('yTo').value;
+  if (a > b) { if (e.target.id === 'yFrom') $('yFrom').value = a = b; else $('yTo').value = b = a; }
+  $('fFrom').value = a > lo ? a : '';
+  $('fTo').value = b < hi ? b : '';
+  paintYears();
+  updateMatches();
+}
+
 function updateMatches() {
   ['fLetters', 'fFrom', 'fTo', 'fRange', 'fGenre'].forEach(id => store.set(id, $(id).value));
   const f = filters(), n = lib.tracks.filter(t => matches(t, f)).length;
@@ -55,6 +91,7 @@ function updateMatches() {
   $('matchInfo').textContent = n.toLocaleString() + ' songs match'
     + (unread && (f.years || f.genre) ? ' (only songs with details read can match years and genres)' : '');
   $('start').disabled = !n || detailsRunning;
+  paintYears();
   drawStats();
 }
 
