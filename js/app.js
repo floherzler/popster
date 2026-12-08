@@ -78,7 +78,7 @@ $('skip').onclick = nextSong;
 $('next').onclick = nextSong;
 $('reveal').onclick = () => reveal(true);
 $('unreveal').onclick = () => reveal(false);
-// Play with paper cards (guesses written down) or by typing guesses into the app.
+// Multi: guesses go on paper cards. Solo: guesses are typed into the app.
 const paintPlayWith = () => { $('withCards').classList.toggle('on', !solo); $('withTyping').classList.toggle('on', solo); };
 $('withCards').onclick = () => { solo = false; store.set('solo', false); paintPlayWith(); };
 $('withTyping').onclick = () => { solo = true; store.set('solo', true); paintPlayWith(); };
