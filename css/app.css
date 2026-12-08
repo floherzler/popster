@@ -118,8 +118,13 @@ button.btn.small .ico { width: 14px; height: 14px; }
          background: radial-gradient(circle, #111 0 3px, #0000 3.5px), linear-gradient(180deg, #e2533a 0 50%, #f5a623 50%); }
 .label img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .disc.revealed .label { inset: 26px; }
+/* --rot keeps the angle the record was left at, so grabbing, turning and letting go never make it jump */
+.vinyl { transform: rotate(var(--rot, 0deg)); }
+.disc { touch-action: none; }
 .disc.spinning .vinyl { animation: spin 1.8s linear infinite; }
-@keyframes spin { to { transform: rotate(360deg); } }
+.disc.turning .vinyl { animation: none; }
+.disc.turning { cursor: grabbing; }
+@keyframes spin { from { transform: rotate(var(--rot, 0deg)); } to { transform: rotate(calc(var(--rot, 0deg) + 360deg)); } }
 .disc-icon { position: absolute; inset: 0; display: grid; place-items: center; color: #fff6ea; filter: drop-shadow(0 1px 2px #0009); }
 .disc-icon svg { width: 38px; height: 38px; fill: currentColor; }
 .disc.revealed .disc-icon { opacity: 0; transition: opacity .2s; }
