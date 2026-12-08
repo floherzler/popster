@@ -271,3 +271,22 @@ button.btn.icon { flex: none; width: 46px; height: 42px; margin: 0 0 4px; paddin
   background: radial-gradient(circle at 40% 35%, #fff, #cfc9bd 55%, #8d877b); box-shadow: 0 3px 5px #000a, inset 0 -2px 2px #0003; }
 .year-ends { display: flex; justify-content: space-between; font: .7rem var(--mono); color: var(--dim); padding: 0 4px; }
 #fRange { margin-top: 10px; }
+
+/* Play-with choice in the game mode card */
+.selector.inline { margin-top: 0; }
+.selector.inline .btn { padding-top: 11px; padding-bottom: 11px; }
+
+/* Solo guess fields on the table, each with a check mark that appears on reveal */
+.guess { margin: 12px 0 4px; }
+.guess .row { gap: 10px; }
+.guess .year-f { flex: 0 0 92px; }
+.gf { position: relative; margin-bottom: 10px; }
+.gf input { width: 100%; padding: 11px 36px 11px 12px; border-radius: 6px; border: 1px solid #000; background: #0e0d0bee; color: var(--lcd);
+  font: 1rem var(--mono); box-shadow: inset 0 2px 5px #000d, 0 1px 0 #ffffff14; }
+.gf input::placeholder { color: #7a705f; }
+.gf input:disabled { opacity: 1; color: var(--text); }
+.mark { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 22px; height: 22px; border-radius: 50%; display: none;
+  place-items: center; font-size: .8rem; font-weight: 700; color: #1a1714; box-shadow: 0 1px 2px #000a, inset 0 -1px 1px #0004; }
+.mark.ok { display: grid; background: radial-gradient(circle at 35% 30%, #b9f08a, #5fae3a 60%, #2f6a1c); }
+.mark.no { display: grid; color: #fff3ee; background: radial-gradient(circle at 35% 30%, #ff9a85, #d9442b 60%, #8c2412); }
+.guess-note { margin: -2px 0 0; min-height: 1.2em; font: .8rem var(--mono); color: #d9c7a8; text-align: center; text-shadow: 0 1px 3px #000c; }

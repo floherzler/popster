@@ -106,6 +106,8 @@ async function startGame() {
   renderTimeline();
   playerStop();
   inGame = true;
+  show('guessBox', solo);
+  show('unreveal', !solo);
   // The lock screen must not give the answer away.
   try { navigator.mediaSession.metadata = new MediaMetadata({ title: 'Mystery song', artist: 'Popstar' }); } catch {}
   show('library', false); show('stats', false); show('account', false); show('tabs', false); show('dock', false); show('player', false); show('game', true);
@@ -121,6 +123,7 @@ async function nextSong() {
   $('deck').classList.remove('on'); $('deck').style.setProperty('--p', 0);
   $('bar').style.width = 0;
   show('revealBox', false); show('hiddenBox', true);
+  clearGuesses();
   $('reveal').disabled = $('skip').disabled = $('restart').disabled = true;
   $('status').textContent = 'Picking a song…';
   error('');
@@ -158,7 +161,56 @@ function setCover(blob) {
   show('cover', false);
 }
 
+/* Solo play: guesses are typed in and checked on reveal. Typing is forgiving: capitals, accents,
+   punctuation, "The", "feat. …" and bracketed extras like "(Remastered)" are ignored, small typos
+   are accepted, and for songs by several artists any one of them counts. */
+let solo = store.get('solo') === true;
+const simplify = s => norm(s).replace(/\(.*?\)|\[.*?\]/g, ' ').replace(/\s(feat|ft|featuring)\b.*$/, ' ')
+  .replace(/&|\+/g, ' and ').replace(/[^\p{L}\p{N}]+/gu, ' ').replace(/^the /, '').trim();
+function editDistance(a, b) {
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    prev = cur;
+  }
+  return prev[b.length];
+}
+function sameText(guess, answer) {
+  const g = simplify(guess), a = simplify(answer);
+  if (!g || !a) return false;
+  if (g === a) return true;
+  if (editDistance(g, a) <= Math.max(1, Math.floor(a.length / 6))) return true;
+  // A clear part of a longer title counts ("Spider Man" for "Theme From Spider Man").
+  return g.length >= 4 && g.length >= a.length * .45 && (' ' + a + ' ').includes(' ' + g + ' ');
+}
+function sameArtist(guess, answer) {
+  const names = [answer, ...answer.split(/\s*(?:,|&|\/|;|\band\b|\bx\b|\bwith\b|\bvs\.?|\bfeat\.?|\bft\.?|\bfeaturing\b)\s*/i)];
+  const m = answer.match(/^([^,]+),\s*([^,]+)$/);              // "Bowie, David" as written in folders
+  if (m) names.push(m[2] + ' ' + m[1]);
+  return names.some(n => n && sameText(guess, n));
+}
+function setMark(id, state) {
+  $(id).className = 'mark' + (state === true ? ' ok' : state === false ? ' no' : '');
+  $(id).textContent = state === true ? '✓' : state === false ? '✗' : '';
+}
+function judge() {
+  const y = parseInt($('gYear').value, 10), artist = $('gArtist').value.trim(), title = $('gTitle').value.trim();
+  setMark('mYear', $('gYear').value.trim() ? y === song.year : null);
+  setMark('mArtist', artist ? sameArtist(artist, song.artist) : null);
+  setMark('mTitle', title ? sameText(title, song.title) : null);
+  const off = y && y !== song.year ? Math.abs(y - song.year) : 0;
+  $('gNote').textContent = off ? off + (off === 1 ? ' year' : ' years') + (y < song.year ? ' too early' : ' too late') : '';
+  for (const id of ['gYear', 'gArtist', 'gTitle']) $(id).disabled = true;
+}
+function clearGuesses() {
+  for (const id of ['gYear', 'gArtist', 'gTitle']) { $(id).value = ''; $(id).disabled = false; }
+  for (const id of ['mYear', 'mArtist', 'mTitle']) setMark(id, null);
+  $('gNote').textContent = '';
+}
+
 function reveal(on) {
+  if (solo && on) judge();
   $('rYear').textContent = song.year;
   $('rTitle').textContent = song.title;
   $('rArtist').textContent = song.artist;

@@ -78,6 +78,21 @@ $('skip').onclick = nextSong;
 $('next').onclick = nextSong;
 $('reveal').onclick = () => reveal(true);
 $('unreveal').onclick = () => reveal(false);
+// Play with paper cards (guesses written down) or by typing guesses into the app.
+const paintPlayWith = () => { $('withCards').classList.toggle('on', !solo); $('withTyping').classList.toggle('on', solo); };
+$('withCards').onclick = () => { solo = false; store.set('solo', false); paintPlayWith(); };
+$('withTyping').onclick = () => { solo = true; store.set('solo', true); paintPlayWith(); };
+paintPlayWith();
+// In the guess form, Enter moves to the next field and reveals after the last one.
+$('guessBox').onsubmit = e => e.preventDefault();
+$('guessBox').addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  e.preventDefault();
+  const order = ['gYear', 'gArtist', 'gTitle'], i = order.indexOf(e.target.id);
+  if (i < order.length - 1) $(order[i + 1]).focus();
+  else if (!$('reveal').disabled) { e.target.blur(); reveal(true); }
+});
+$('gYear').oninput = e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4); };
 $('restart').onclick = () => { audio.currentTime = 0; audio.play().catch(() => {}); };
 $('quit').onclick = () => { inGame = false; audio.pause(); audio.removeAttribute('src'); try { navigator.mediaSession.metadata = null; } catch {} render(); showCurrent(); };
 // Remember only folds the user opened or closed, not ones the app opened by itself.

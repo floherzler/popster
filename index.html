@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Share+Tech+Mono&display=swap">
 <title>Popstar</title>
-<link rel="stylesheet" href="css/app.css?v=4">
+<link rel="stylesheet" href="css/app.css?v=5">
 </head>
 <body>
 <main>
@@ -84,6 +84,11 @@
     <input type="text" id="fGenre" placeholder="any">
     </details>
     <p class="match" id="matchInfo"></p>
+    <label>Play with</label>
+    <div class="selector inline">
+      <button class="btn" id="withCards"><span class="led"></span>Paper cards</button>
+      <button class="btn" id="withTyping"><span class="led"></span>Typing</button>
+    </div>
     <button class="btn primary" id="start" disabled>Start</button>
   </section>
   </div>
@@ -119,6 +124,16 @@
     <div class="controls">
       <div class="progress"><div id="bar"></div></div>
       <p class="status" id="status"></p>
+
+      <!-- Solo: type your guesses, then reveal to see which were right -->
+      <form id="guessBox" class="guess hidden" autocomplete="off">
+        <div class="row">
+          <div class="gf year-f"><input type="text" id="gYear" inputmode="numeric" maxlength="4" placeholder="Year" aria-label="Year guess"><span class="mark" id="mYear"></span></div>
+          <div class="gf"><input type="text" id="gArtist" placeholder="Artist" aria-label="Artist guess" autocapitalize="words"><span class="mark" id="mArtist"></span></div>
+        </div>
+        <div class="gf"><input type="text" id="gTitle" placeholder="Song title" aria-label="Title guess" autocapitalize="sentences" enterkeyhint="done"><span class="mark" id="mTitle"></span></div>
+        <p class="guess-note" id="gNote"></p>
+      </form>
 
       <div id="hiddenBox">
         <div class="row keys">
@@ -211,14 +226,14 @@
   </div>
 </div>
 
-<script src="js/core.js?v=4"></script>
-<script src="js/tags.js?v=4"></script>
-<script src="js/library.js?v=4"></script>
-<script src="js/game.js?v=4"></script>
-<script src="js/player.js?v=4"></script>
-<script src="js/keys.js?v=4"></script>
-<script src="js/turntable.js?v=4"></script>
-<script src="js/charts.js?v=4"></script>
-<script src="js/app.js?v=4"></script>
+<script src="js/core.js?v=5"></script>
+<script src="js/tags.js?v=5"></script>
+<script src="js/library.js?v=5"></script>
+<script src="js/game.js?v=5"></script>
+<script src="js/player.js?v=5"></script>
+<script src="js/keys.js?v=5"></script>
+<script src="js/turntable.js?v=5"></script>
+<script src="js/charts.js?v=5"></script>
+<script src="js/app.js?v=5"></script>
 </body>
 </html>
