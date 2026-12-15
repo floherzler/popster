@@ -30,8 +30,8 @@ function renderStats() {
   const f = filters(), hit = dated.filter(t => matches(t, f)), filtered = hit.length < dated.length;
   const first = dated.reduce((m, t) => Math.min(m, t[2]), 9999), lo = Math.max(1920, first), hi = dated.reduce((m, t) => Math.max(m, t[2]), 0);
   const yearOf = t => Math.max(lo, t[2]);
-  $('statsInfo').textContent = (filtered ? hit.length.toLocaleString() + ' of ' + dated.length.toLocaleString() + ' songs match this game mode' : dated.length.toLocaleString() + ' songs with a year')
-    + (hit.length ? ' · median year ' + median(hit.map(t => t[2])) : '');
+  $('statsInfo').textContent = (filtered ? tt('statsMatch', { h: fmt(hit.length), d: fmt(dated.length) }) : tt('statsAll', { d: fmt(dated.length) }))
+    + (hit.length ? tt('medianYear', { y: median(hit.map(x => x[2])) }) : '');
 
   /* Songs per year, scaled to the matching songs. */
   const all = new Map(), sel = new Map();
@@ -44,7 +44,7 @@ function renderStats() {
   const yv = v => B - Math.min(v, top) / top * (B - T);
   for (let v = 0; v <= top; v += step) {
     svgEl(ys, 'line', { class: 'grid', x1: X0, x2: X1, y1: yv(v), y2: yv(v) });
-    svgEl(ys, 'text', { class: 'ax', x: X0 - 5, y: yv(v) + 3.5, 'text-anchor': 'end' }).textContent = v.toLocaleString();
+    svgEl(ys, 'text', { class: 'ax', x: X0 - 5, y: yv(v) + 3.5, 'text-anchor': 'end' }).textContent = v.toLocaleString(loc());
   }
   const every = hi - lo > 60 ? 20 : 10;
   for (let y = Math.ceil(lo / every) * every; y <= hi; y += every)
@@ -59,7 +59,7 @@ function renderStats() {
     if (y < lo || y > hi) { hover.setAttribute('x', -99); return chartTip(ys, 0, 0, null); }
     hover.setAttribute('x', X0 + (y - lo) * bw);
     const n = sel.get(y) || 0, label = y === lo && first < lo ? '≤' + y : y;
-    chartTip(ys, X0 + (y - lo + .5) * bw, yv(n), label + ': ' + n.toLocaleString() + (filtered ? ' of ' + (all.get(y) || 0).toLocaleString() : '') + ' song' + (n === 1 && !filtered ? '' : 's'));
+    chartTip(ys, X0 + (y - lo + .5) * bw, yv(n), tt('tipYear', { label, n, all: filtered ? (all.get(y) || 0) : null }));
   };
   ys.onpointerleave = () => { hover.setAttribute('x', -99); chartTip(ys, 0, 0, null); };
 
@@ -100,13 +100,13 @@ function renderStats() {
     const [mx, my] = svgPoint(rs, ev);
     if (lit) lit.classList.remove('hl'); lit = null;
     const near = meds.find(d => (d.x - mx) ** 2 + (d.y - my) ** 2 < 49);
-    if (near) return chartTip(rs, near.x, near.y, 'Letter ' + near.L + ' · ' + near.n.toLocaleString() + ' songs\nmedian year ' + near.m);
+    if (near) return chartTip(rs, near.x, near.y, tt('tipLetter', { L: near.L, n: near.n, m: near.m }));
     let a = Math.atan2(my - C, mx - C) + Math.PI / 2; if (a < 0) a += 2 * Math.PI;
     const i = Math.round(a / wedge) % LETTERS.length, y = Math.round(Y0 + (Math.hypot(mx - C, my - C) - R0) / (R1 - R0) * (hi - Y0));
     const n = cells.get(LETTERS[i] + y);
     if (!n) return chartTip(rs, 0, 0, null);
     lit = cellNodes.get(LETTERS[i] + y); lit.classList.add('hl');
-    chartTip(rs, ...xy(ang(i), rad(y)), 'Letter ' + LETTERS[i] + ' · ' + (y === Y0 && first < Y0 ? '≤' : '') + y + '\n' + n + ' song' + (n === 1 ? '' : 's'));
+    chartTip(rs, ...xy(ang(i), rad(y)), tt('tipCell', { L: LETTERS[i], y: (y === Y0 && first < Y0 ? '≤' : '') + y, n }));
   };
   rs.onpointerleave = () => { if (lit) lit.classList.remove('hl'); chartTip(rs, 0, 0, null); };
 }

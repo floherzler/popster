@@ -13,7 +13,7 @@ const shareId = link => 'u!' + btoa(unescape(encodeURIComponent(link))).replace(
 // Opening the share link once with this account ("redeeming" it) grants access to its files.
 async function openShare() {
   const link = $('shareLink').value.trim();
-  if (!link) throw new Error('Paste the OneDrive share link first.');
+  if (!link) throw new Error(tt('pasteLink'));
   const root = await graph('/shares/' + shareId(link) + '/driveItem?$select=id,parentReference', { Prefer: 'redeemSharingLink' });
   store.set('shareLink', link);
   store.set('redeemed', link);
@@ -56,7 +56,7 @@ async function scan() {
           running++;
           listFolder(queue.shift()).then(() => {
             running--; done++;
-            $('libInfo').textContent = 'Scanning… ' + tracks.length + ' songs in ' + done + ' folders (' + queue.length + ' folders still queued)';
+            $('libInfo').textContent = tt('scanning', { n: fmt(tracks.length), d: fmt(done), q: fmt(queue.length) });
             pump();
           }, reject);
         }
@@ -65,9 +65,9 @@ async function scan() {
       pump();
     });
     lib = { driveId, scanned: new Date().toISOString().slice(0, 10), seconds: Math.round((Date.now() - started) / 1000), skipped, tracks };
-    await saveLib(lib).catch(() => error('Scan finished, but this browser could not save the song list; it will be gone after reloading.'));
+    await saveLib(lib).catch(() => error(tt('scanSaveFail')));
   } catch (e) {
-    error('Scan failed: ' + e.message);
+    error(tt('scanFail') + e.message);
   }
   $('scan').disabled = false;
   render();
@@ -85,7 +85,7 @@ async function readDetails() {
   if (detailsRunning) { detailsRunning = false; return; }   // the button doubles as "Pause"
   error('');
   detailsRunning = true;
-  $('details').textContent = 'Pause';
+  $('details').textContent = tt('pause');
   $('scan').disabled = $('start').disabled = $('export').disabled = true;
   show('retry', false);
   const queue = lib.tracks.filter(t => t.length < 9), total = queue.length, started = Date.now();
@@ -136,18 +136,18 @@ async function readDetails() {
         failed(t, e);
       }
       const rate = done / ((Date.now() - started) / 1000);
-      $('libInfo').textContent = 'Reading song details… ' + done.toLocaleString() + ' of ' + total.toLocaleString()
-        + (done > 50 ? ' · about ' + Math.ceil((total - done) / rate / 60) + ' min left' : '')
-        + (retries ? ' · ' + retries.toLocaleString() + ' retries' : '')
-        + (Date.now() < pauseUntil ? ' · OneDrive asked to slow down, waiting' : '');
+      $('libInfo').textContent = tt('reading', { d: fmt(done), t: fmt(total) })
+        + (done > 50 ? tt('minLeft', { m: Math.ceil((total - done) / rate / 60) }) : '')
+        + (retries ? tt('retries', { n: fmt(retries) }) : '')
+        + (Date.now() < pauseUntil ? tt('slowDown') : '');
       if (sinceSave >= 200) { sinceSave = 0; await saveLib(lib).catch(() => {}); }
     }
   };
   await Promise.all(Array.from({ length: 6 }, worker));
   // Songs fetched but not read when paused go back to the unread state automatically (still < 9 fields).
-  await saveLib(lib).catch(() => error('Could not save the song details in this browser.'));
+  await saveLib(lib).catch(() => error(tt('detailsSaveFail')));
   detailsRunning = false;
-  $('details').textContent = 'Read song details';
+  $('details').textContent = tt('details');
   $('scan').disabled = false;
   render();
 }
@@ -187,25 +187,25 @@ let editingLink = false;
 async function connect() {
   error('');
   $('connect').disabled = true;
-  $('connect').textContent = 'Connecting…';
+  $('connect').textContent = tt('connecting');
   try {
     await openShare();
     editingLink = false;
   } catch (e) {
     error(/invalid|not found|access|denied|malformed/i.test(e.message)
-      ? 'This link does not open a folder for your account. Check that it is the full link and shared with "Anyone with the link".'
+      ? tt('badLink')
       : e.message);
   }
   $('connect').disabled = false;
-  $('connect').textContent = 'Connect';
+  $('connect').textContent = tt('connect');
   render();
 }
 
 // Loads a song list someone sent you (or one you saved earlier) and keeps it in this browser.
 async function importLib(file) {
   let data;
-  try { data = JSON.parse(await file.text()); } catch { return error('That file is not a song list.'); }
-  if (!data || !data.driveId || !Array.isArray(data.tracks)) return error('That file is not a song list.');
+  try { data = JSON.parse(await file.text()); } catch { return error(tt('notSongList')); }
+  if (!data || !data.driveId || !Array.isArray(data.tracks)) return error(tt('notSongList'));
   if (data.share) { $('shareLink').value = data.share; store.set('shareLink', data.share); }
   delete data.share; delete data.folder;
   lib = data;

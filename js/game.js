@@ -69,7 +69,7 @@ function paintYears() {
   // When both thumbs sit at the top end, the lower one must be on top or it could not be dragged back.
   $('yFrom').style.zIndex = a >= hi - span * .02 ? 2 : '';
   const from = $('fFrom').value, to = $('fTo').value;
-  $('yearVal').textContent = !from && !to ? 'any year' : from && to ? (from === to ? from : from + ' – ' + to) : from ? 'from ' + from : 'until ' + to;
+  $('yearVal').textContent = !from && !to ? tt('anyYear') : from && to ? (from === to ? from : from + ' – ' + to) : from ? tt('fromYear', { y: from }) : tt('untilYear', { y: to });
 }
 function onYearSlide(e) {
   const lo = +$('yFrom').min, hi = +$('yFrom').max;
@@ -85,11 +85,10 @@ function updateMatches() {
   ['fLetters', 'fFrom', 'fTo', 'fRange', 'fGenre'].forEach(id => store.set(id, $(id).value));
   const f = filters(), n = lib.tracks.filter(t => matches(t, f)).length;
   const unread = lib.tracks.some(t => t.length < 9);
-  const mode = [$('fLetters').value.trim() && 'letters ' + $('fLetters').value.trim().toUpperCase(),
-    f.years && (f.outside ? 'outside ' : '') + (f.from || '…') + '–' + (f.to < 9999 ? f.to : '…'), f.genre].filter(Boolean);
-  $('modeSummary').textContent = mode.length ? mode.join(' · ') : 'all songs';
-  $('matchInfo').textContent = n.toLocaleString() + ' songs match'
-    + (unread && (f.years || f.genre) ? ' (only songs with details read can match years and genres)' : '');
+  const mode = [$('fLetters').value.trim() && tt('sumLetters', { x: $('fLetters').value.trim().toUpperCase() }),
+    f.years && (f.outside ? tt('sumOutside') : '') + (f.from || '…') + '–' + (f.to < 9999 ? f.to : '…'), f.genre].filter(Boolean);
+  $('modeSummary').textContent = mode.length ? mode.join(' · ') : tt('allSongs');
+  $('matchInfo').textContent = tt('matches', { n }) + (unread && (f.years || f.genre) ? tt('matchNote') : '');
   $('start').disabled = !n || detailsRunning;
   paintYears();
   drawStats();
@@ -99,9 +98,9 @@ async function startGame() {
   error('');
   try {
     await ensureShare();
-  } catch (e) { return error('Could not open the share link: ' + e.message); }
+  } catch (e) { return error(tt('shareOpenFail') + e.message); }
   pool = lib.tracks.filter(t => matches(t, filters()));
-  if (!pool.length) return error('No songs match this game mode.');
+  if (!pool.length) return error(tt('noMatch'));
   played = [];
   renderTimeline();
   playerStop();
@@ -109,7 +108,7 @@ async function startGame() {
   show('guessBox', solo);
   show('unreveal', !solo);
   // The lock screen must not give the answer away.
-  try { navigator.mediaSession.metadata = new MediaMetadata({ title: 'Mystery song', artist: 'Popstar' }); } catch {}
+  try { navigator.mediaSession.metadata = new MediaMetadata({ title: tt('mystery'), artist: 'Popstar' }); } catch {}
   show('library', false); show('stats', false); show('account', false); show('tabs', false); show('dock', false); show('player', false); show('game', true);
   document.body.classList.remove('has-dock');
   nextSong();
@@ -125,7 +124,7 @@ async function nextSong() {
   show('revealBox', false); show('hiddenBox', true);
   clearGuesses();
   $('reveal').disabled = $('skip').disabled = $('restart').disabled = true;
-  $('status').textContent = 'Picking a song…';
+  $('status').textContent = tt('picking');
   error('');
   try {
     for (let i = 0; i < 10 && !song; i++) {
@@ -141,9 +140,9 @@ async function nextSong() {
       const fallback = songFromPath(path);
       song = { src, year: tags.year, cover: tags.cover, title: tags.title || fallback.title, artist: tags.artist || tags.albumArtist || fallback.artist, album: tags.album || fallback.album };
     }
-    if (!song) throw new Error('Found no song with a year tag after 10 tries.');
+    if (!song) throw new Error(tt('noYearSong'));
     audio.src = song.src;
-    $('status').textContent = 'Tap the record to play';
+    $('status').textContent = tt('tapToPlay');
     audio.play().catch(() => {});
     $('reveal').disabled = $('restart').disabled = false;
   } catch (e) {
@@ -200,7 +199,7 @@ function judge() {
   setMark('mArtist', artist ? sameArtist(artist, song.artist) : null);
   setMark('mTitle', title ? sameText(title, song.title) : null);
   const off = y && y !== song.year ? Math.abs(y - song.year) : 0;
-  $('gNote').textContent = off ? off + (off === 1 ? ' year' : ' years') + (y < song.year ? ' too early' : ' too late') : '';
+  $('gNote').textContent = off ? tt('yearsOff', { off, early: y < song.year }) : '';
   for (const id of ['gYear', 'gArtist', 'gTitle']) $(id).disabled = true;
 }
 function clearGuesses() {
@@ -220,6 +219,8 @@ function reveal(on) {
   if (song.cover && !$('cover').src) $('cover').src = URL.createObjectURL(song.cover);
   $('disc').classList.toggle('revealed', on && !!song.cover);
   if (on && !played.includes(song)) { played.push(song); renderTimeline(); }
+  // Hidden again: take it off the card too, or the answer would show there.
+  if (!on && played.includes(song)) { played = played.filter(s => s !== song); renderTimeline(); }
 }
 
 function renderTimeline() {
@@ -254,4 +255,4 @@ audio.addEventListener('timeupdate', () => {
   $('bar').style.width = 100 * p + '%';
   $('deck').style.setProperty('--p', p);
 });
-audio.addEventListener('error', () => { if (inGame && audio.src) error('This song could not be played. Try "Skip song".'); });
+audio.addEventListener('error', () => { if (inGame && audio.src) error(tt('cantPlayGame')); });

@@ -68,10 +68,9 @@ function onSearch() {
 function renderResults() {
   const q = $('q').value.trim(), list = $('results');
   list.textContent = '';
-  $('qInfo').textContent = !q ? 'Type an artist, song, album or year, or shuffle the whole library.'
-    : P.results.length ? P.results.length.toLocaleString() + ' song' + (P.results.length === 1 ? '' : 's') : 'No songs found.';
+  $('qInfo').textContent = !q ? tt('qHint') : P.results.length ? tt('qCount', { n: P.results.length }) : tt('noResults');
   $('playAll').disabled = !P.results.length;
-  $('shuffle').lastChild.textContent = q ? 'Shuffle' : 'Shuffle all';
+  setLabel($('shuffle'), q ? tt('shuffle') : tt('shuffleAll'));
   $('shuffle').disabled = q ? !P.results.length : !lib.tracks.length;
   const frag = document.createDocumentFragment();
   P.results.slice(0, P.shown).forEach((t, n) => {
@@ -112,7 +111,7 @@ async function loadTrack(autoplay, at = 0) {
     const item = await graph('/drives/' + lib.driveId + '/items/' + t[0]);
     if (my !== loadToken) return;
     const src = item['@microsoft.graph.downloadUrl'];
-    if (!src) throw new Error('OneDrive gave no play link for this song.');
+    if (!src) throw new Error(tt('noPlayLink'));
     audio.src = src;
     if (at) audio.currentTime = at;
     P.loaded = true;
@@ -161,7 +160,7 @@ function showCurrent() {
     li.append(y, s); up.append(li);
   });
   show('upNextEmpty', !up.children.length);
-  $('queueInfo').textContent = P.queue.length > 1 ? (P.index + 1).toLocaleString() + ' / ' + P.queue.length.toLocaleString() : '';
+  $('queueInfo').textContent = P.queue.length > 1 ? (P.index + 1).toLocaleString(loc()) + ' / ' + P.queue.length.toLocaleString(loc()) : '';
   updateMediaSession();
   updateDock();
 }
@@ -257,8 +256,8 @@ audio.addEventListener('error', () => {
   P.loaded = false;
   P.errors++;
   if (P.errors === 1) return loadTrack(true, audio.currentTime || 0);
-  if (P.errors < 4 && P.index < P.queue.length - 1) { error('Could not play "' + P.current.title + '", skipping it.'); P.index++; return loadTrack(true); }
-  error('This song could not be played.');
+  if (P.errors < 4 && P.index < P.queue.length - 1) { error(tt('skipping', { t: P.current.title })); P.index++; return loadTrack(true); }
+  error(tt('cantPlay'));
 });
 audio.addEventListener('playing', () => { if (!inGame && audio.currentTime > 1) P.errors = 0; });
 
@@ -268,7 +267,7 @@ $('results').onclick = e => { const b = e.target.closest('.song'); if (b) playLi
 $('more').onclick = () => { P.shown += PAGE; renderResults(); };
 $('playAll').onclick = () => playList(P.results, 0);
 $('shuffle').onclick = () => playList(shuffled($('q').value.trim() ? P.results : lib.tracks), 0);
-$('dockOpen').onclick = () => openNowPlaying(true);
+$('dockOpen').onclick = () => { tab = 'player'; store.set('tab', tab); openNowPlaying(true); };
 $('dockPlay').onclick = togglePlay;
 $('dockNext').onclick = next;
 $('pBack').onclick = () => openNowPlaying(false);

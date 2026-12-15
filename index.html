@@ -7,108 +7,111 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Share+Tech+Mono&display=swap">
 <title>Popstar</title>
-<link rel="stylesheet" href="css/app.css?v=6">
+<link rel="stylesheet" href="css/app.css?v=7">
 </head>
 <body>
 <main>
   <header class="faceplate">
+    <div class="lang-switch" id="langSwitch" role="group" aria-label="Language" data-i18n-aria="langAria">
+      <button data-lang="en" aria-label="English">EN</button><button data-lang="de" aria-label="Deutsch">DE</button>
+    </div>
     <div>
       <h1 aria-label="Popstar">Popst<svg class="star" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="starGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#f08a24"/></linearGradient></defs><path fill="url(#starGrad)" d="M12 1.8l2.9 6.6 7.2.7-5.4 4.8 1.6 7.1L12 17.3 5.7 21l1.6-7.1L1.9 9.1l7.2-.7z"/></svg>r</h1>
     </div>
   </header>
   <!-- Input selector: the party game or the normal player -->
   <nav id="tabs" class="selector hidden">
-    <button class="btn" id="tabGame"><span class="led"></span>Game</button>
-    <button class="btn" id="tabPlayer"><span class="led"></span>Player</button>
+    <button class="btn" id="tabGame" data-i18n="tabGame"><span class="led"></span>Game</button>
+    <button class="btn" id="tabPlayer" data-i18n="tabPlayer"><span class="led"></span>Player</button>
   </nav>
   <p id="error"></p>
 
   <!-- Step 1: sign in -->
   <section id="setup" class="card hidden">
-    <div class="step-head"><span class="num">1</span><h2>Sign in</h2></div>
-    <p class="dim">Then connect the music folder and load the song list you were sent.</p>
+    <div class="step-head"><span class="num">1</span><h2 data-i18n="signInTitle">Sign in</h2></div>
+    <p class="dim" data-i18n="signInHint">Then connect the music folder and load the song list you were sent.</p>
     <div id="clientIdBox">
-      <label for="clientId">Application (client) ID</label>
+      <label for="clientId" data-i18n="clientIdLabel">Application (client) ID</label>
       <input type="text" id="clientId" placeholder="00000000-0000-0000-0000-000000000000" autocomplete="off">
     </div>
-    <button class="btn primary" id="signIn">Sign in with Microsoft</button>
+    <button class="btn primary" id="signIn" data-i18n="signIn">Sign in with Microsoft</button>
   </section>
 
   <!-- Step 2: library -->
   <div id="library" class="hidden">
   <section class="card">
     <details class="fold" id="libFold">
-    <summary><h2>Music library</h2><span class="sum" id="libSummary"></span></summary>
+    <summary><h2 data-i18n="library">Music library</h2><span class="sum" id="libSummary"></span></summary>
     <div class="step" id="stepLink">
-      <div class="step-head"><span class="num">2</span><h3>Connect the music folder</h3></div>
+      <div class="step-head"><span class="num">2</span><h3 data-i18n="connectTitle">Connect the music folder</h3></div>
       <div id="linkEdit">
-        <label for="shareLink">OneDrive link to the shared music folder</label>
+        <label for="shareLink" data-i18n="shareLabel">OneDrive link to the shared music folder</label>
         <input type="text" id="shareLink" placeholder="https://1drv.ms/f/…" autocomplete="off">
-        <button class="btn primary" id="connect">Connect</button>
+        <button class="btn primary" id="connect" data-i18n="connect">Connect</button>
       </div>
-      <div class="step-done" id="linkDone"><span id="linkShort"></span><button class="btn small" id="changeLink">Change</button></div>
+      <div class="step-done" id="linkDone"><span id="linkShort"></span><button class="btn small" id="changeLink" data-i18n="change">Change</button></div>
     </div>
     <div class="step" id="stepList">
-      <div class="step-head"><span class="num">3</span><h3>Load the song list</h3></div>
+      <div class="step-head"><span class="num">3</span><h3 data-i18n="listTitle">Load the song list</h3></div>
       <p id="libInfo" class="dim"></p>
-      <button class="btn" id="import">Load song list file</button>
+      <button class="btn" id="import" data-i18n="import">Load song list file</button>
       <input type="file" id="importFile" accept=".json,application/json" class="hidden">
     </div>
     <details class="fold owner" id="scanFold">
-      <summary><h3>Update list</h3><span class="sum">for the owner</span></summary>
-      <p class="dim">Scan the shared folder after adding music, read the new songs' details, then save the list and send the file to your friends.</p>
+      <summary><h3 data-i18n="updateList">Update list</h3><span class="sum" data-i18n="forOwner">for the owner</span></summary>
+      <p class="dim" data-i18n="updateHint">Scan the shared folder after adding music, read the new songs' details, then save the list and send the file to your friends.</p>
       <div class="row">
-        <button class="btn" id="scan">Scan library</button>
-        <button class="btn" id="details" disabled>Read song details</button>
+        <button class="btn" id="scan" data-i18n="scan">Scan library</button>
+        <button class="btn" id="details" data-i18n="details" disabled>Read song details</button>
       </div>
       <button class="btn hidden" id="retry">Try again for songs without a year</button>
-      <button class="btn" id="export" disabled>Save song list file</button>
+      <button class="btn" id="export" data-i18n="export" disabled>Save song list file</button>
     </details>
     </details>
   </section>
 
   <section class="card" id="modeCard">
     <details class="fold" id="modeFold">
-    <summary><h2>Game mode</h2><span class="sum" id="modeSummary"></span></summary>
-    <label for="fLetters">Artist letter, as in the folders (e.g. T, or A-F, or # for digits)</label>
-    <input type="text" id="fLetters" placeholder="any">
-    <div class="year-head"><label for="yFrom">Years</label><span class="year-val" id="yearVal">any year</span></div>
+    <summary><h2 data-i18n="gameMode">Game mode</h2><span class="sum" id="modeSummary"></span></summary>
+    <label for="fLetters" data-i18n="lettersLabel">Artist letter, as in the folders (e.g. T, or A-F, or # for digits)</label>
+    <input type="text" id="fLetters" placeholder="any" data-i18n-ph="any">
+    <div class="year-head"><label for="yFrom" data-i18n="years">Years</label><span class="year-val" id="yearVal">any year</span></div>
     <div class="dual" id="yearDual">
-      <input type="range" id="yFrom" step="1" aria-label="Year from">
-      <input type="range" id="yTo" step="1" aria-label="Year to">
+      <input type="range" id="yFrom" step="1" aria-label="Year from" data-i18n-aria="yearFrom">
+      <input type="range" id="yTo" step="1" aria-label="Year to" data-i18n-aria="yearTo">
     </div>
     <div class="year-ends"><span id="yearLo"></span><span id="yearHi"></span></div>
     <input type="hidden" id="fFrom"><input type="hidden" id="fTo">
-    <select aria-label="Inside or outside the years" id="fRange"><option value="in">inside this range</option><option value="out">outside this range</option></select>
-    <label for="fGenre">Genre contains</label>
-    <input type="text" id="fGenre" placeholder="any">
+    <select aria-label="Inside or outside the years" data-i18n-aria="rangeAria" id="fRange"><option value="in" data-i18n="inside">inside this range</option><option value="out" data-i18n="outside">outside this range</option></select>
+    <label for="fGenre" data-i18n="genreLabel">Genre contains</label>
+    <input type="text" id="fGenre" placeholder="any" data-i18n-ph="any">
     </details>
     <p class="match" id="matchInfo"></p>
-    <label>Players</label>
+    <label data-i18n="players">Players</label>
     <div class="selector inline">
-      <button class="btn" id="withCards"><span class="led"></span>Multi</button>
-      <button class="btn" id="withTyping"><span class="led"></span>Solo</button>
+      <button class="btn" id="withCards" data-i18n="multi"><span class="led"></span>Multi</button>
+      <button class="btn" id="withTyping" data-i18n="solo"><span class="led"></span>Solo</button>
     </div>
-    <button class="btn primary" id="start" disabled>Start</button>
+    <button class="btn primary" id="start" data-i18n="start" disabled>Start</button>
   </section>
   </div>
 
   <!-- Library charts for the current game mode -->
   <section id="stats" class="card hidden">
-    <h2>Songs per year</h2>
+    <h2 data-i18n="songsPerYear">Songs per year</h2>
     <p class="dim" id="statsInfo"></p>
     <svg id="yearChart" viewBox="0 0 480 190" role="img" aria-label="Bar chart of songs per release year"></svg>
     <details class="fold" id="radarFold">
-    <summary><h3>Artist letter and year</h3></summary>
-    <p class="dim">One wedge per letter, the year grows outwards from the centre, and darker means more songs. The orange line is each letter's median year.</p>
+    <summary><h3 data-i18n="radarTitle">Artist letter and year</h3></summary>
+    <p class="dim" data-i18n="radarHint">One wedge per letter, the year grows outwards from the centre, and darker means more songs. The orange line is each letter's median year.</p>
     <svg id="radarChart" viewBox="0 0 480 480" role="img" aria-label="Radial chart of songs by artist letter and release year"></svg>
     </details>
     <div class="chart-tip" id="chartTip"></div>
   </section>
 
   <footer id="account" class="account hidden">
-    <span>Signed in with Microsoft</span>
-    <button class="btn small" id="signOut"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 2h2v10h-2zM6.3 5.3l1.4 1.4A7 7 0 1 0 16.3 6.7l1.4-1.4A9 9 0 1 1 6.3 5.3z"/></svg>Sign out</button>
+    <span data-i18n="signedIn">Signed in with Microsoft</span>
+    <button class="btn small" id="signOut" data-i18n="signOut"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 2h2v10h-2zM6.3 5.3l1.4 1.4A7 7 0 1 0 16.3 6.7l1.4-1.4A9 9 0 1 1 6.3 5.3z"/></svg>Sign out</button>
   </footer>
 
   <!-- Step 3: player. Guesses go on paper; the app plays, reveals and keeps the timeline. -->
@@ -116,7 +119,7 @@
     <div class="table-deck">
       <div class="deck" id="deck">
         <div class="platter" aria-hidden="true"></div>
-        <button class="disc" id="disc" aria-label="Play or pause"><span class="vinyl"><span class="label"><img id="cover" class="hidden" alt=""></span></span><span class="disc-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="discIcon" d="M8 5v14l11-7z"/></svg></span></button>
+        <button class="disc" id="disc" aria-label="Play or pause" data-i18n-aria="playPause"><span class="vinyl"><span class="label"><img id="cover" class="hidden" alt=""></span></span><span class="disc-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="discIcon" d="M8 5v14l11-7z"/></svg></span></button>
         <div class="arm-base" aria-hidden="true"></div>
         <div class="arm" aria-hidden="true"></div>
       </div>
@@ -128,18 +131,18 @@
       <!-- Solo: type your guesses, then reveal to see which were right -->
       <form id="guessBox" class="guess hidden" autocomplete="off">
         <div class="row">
-          <div class="gf year-f"><input type="text" id="gYear" inputmode="numeric" maxlength="4" placeholder="Year" aria-label="Year guess"><span class="mark" id="mYear"></span></div>
-          <div class="gf"><input type="text" id="gArtist" placeholder="Artist" aria-label="Artist guess" autocapitalize="words"><span class="mark" id="mArtist"></span></div>
+          <div class="gf year-f"><input type="text" id="gYear" inputmode="numeric" maxlength="4" placeholder="Year" aria-label="Year guess" data-i18n-ph="yearPh" data-i18n-aria="yearGuess" enterkeyhint="next"><span class="mark" id="mYear"></span></div>
+          <div class="gf"><input type="text" id="gArtist" placeholder="Artist" aria-label="Artist guess" data-i18n-ph="artistPh" data-i18n-aria="artistGuess" enterkeyhint="next" autocapitalize="words"><span class="mark" id="mArtist"></span></div>
         </div>
-        <div class="gf"><input type="text" id="gTitle" placeholder="Song title" aria-label="Title guess" autocapitalize="sentences" enterkeyhint="done"><span class="mark" id="mTitle"></span></div>
+        <div class="gf"><input type="text" id="gTitle" placeholder="Song title" aria-label="Title guess" data-i18n-ph="titlePh" data-i18n-aria="titleGuess" autocapitalize="sentences" enterkeyhint="done"><span class="mark" id="mTitle"></span></div>
         <p class="guess-note" id="gNote"></p>
       </form>
 
       <div id="hiddenBox">
         <div class="row keys">
-          <button class="btn" id="restart" title="Replay from start"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V2L7 6l5 4V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/></svg>Replay</button>
-          <button class="btn primary" id="reveal" disabled><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5C7 5 2.7 8.1 1 12c1.7 3.9 6 7 11 7s9.3-3.1 11-7c-1.7-3.9-6-7-11-7zm0 11.5A4.5 4.5 0 1 1 12 7.5a4.5 4.5 0 0 1 0 9zm0-7a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/></svg>Reveal</button>
-          <button class="btn" id="skip" title="Skip song"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l8.5 6L6 18zM16 6h2v12h-2z"/></svg>Skip</button>
+          <button class="btn" id="restart" title="Replay from start" data-i18n="replay" data-i18n-title="replayTitle"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V2L7 6l5 4V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/></svg>Replay</button>
+          <button class="btn primary" id="reveal" data-i18n="reveal" disabled><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5C7 5 2.7 8.1 1 12c1.7 3.9 6 7 11 7s9.3-3.1 11-7c-1.7-3.9-6-7-11-7zm0 11.5A4.5 4.5 0 1 1 12 7.5a4.5 4.5 0 0 1 0 9zm0-7a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/></svg>Reveal</button>
+          <button class="btn" id="skip" title="Skip song" data-i18n="skip" data-i18n-title="skipTitle"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l8.5 6L6 18zM16 6h2v12h-2z"/></svg>Skip</button>
         </div>
       </div>
 
@@ -149,17 +152,17 @@
         <div id="rArtist"></div>
         <div class="dim" id="rAlbum"></div>
         <div class="row keys">
-          <button class="btn" id="unreveal"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.3 3.7l1.4-1.4 18 18-1.4 1.4-3.4-3.4A11.9 11.9 0 0 1 12 19c-5 0-9.3-3.1-11-7a12.3 12.3 0 0 1 4-4.9zM8.5 10a4.5 4.5 0 0 0 5.5 5.5l-1.6-1.6A2.5 2.5 0 0 1 10.1 11.6zM12 5c5 0 9.3 3.1 11 7a12.4 12.4 0 0 1-3.3 4.4l-3.3-3.3A4.5 4.5 0 0 0 10.9 7.6L8.8 5.5C9.8 5.2 10.9 5 12 5z"/></svg>Hide again</button>
-          <button class="btn primary" id="next"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l8.5 6L6 18zM16 6h2v12h-2z"/></svg>Next song</button>
+          <button class="btn" id="unreveal" data-i18n="hideAgain"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.3 3.7l1.4-1.4 18 18-1.4 1.4-3.4-3.4A11.9 11.9 0 0 1 12 19c-5 0-9.3-3.1-11-7a12.3 12.3 0 0 1 4-4.9zM8.5 10a4.5 4.5 0 0 0 5.5 5.5l-1.6-1.6A2.5 2.5 0 0 1 10.1 11.6zM12 5c5 0 9.3 3.1 11 7a12.4 12.4 0 0 1-3.3 4.4l-3.3-3.3A4.5 4.5 0 0 0 10.9 7.6L8.8 5.5C9.8 5.2 10.9 5 12 5z"/></svg>Hide again</button>
+          <button class="btn primary" id="next" data-i18n="nextSong"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l8.5 6L6 18zM16 6h2v12h-2z"/></svg>Next song</button>
         </div>
       </div>
     </div>
 
     <div class="jcard">
-      <h2>Played so far</h2>
+      <h2 data-i18n="played">Played so far</h2>
       <ol class="timeline" id="timeline"></ol>
-      <p class="dim" id="timelineEmpty">Revealed songs line up here by year.</p>
-      <button class="btn" id="quit">End session</button>
+      <p class="dim" id="timelineEmpty" data-i18n="timelineEmpty">Revealed songs line up here by year.</p>
+      <button class="btn" id="quit" data-i18n="quit">End session</button>
     </div>
   </section>
 
@@ -168,25 +171,25 @@
     <div class="card">
       <div class="search">
         <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3a7 7 0 0 1 5.6 11.2l5.1 5.1-1.4 1.4-5.1-5.1A7 7 0 1 1 10 3zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"/></svg>
-        <input type="search" id="q" placeholder="Artist, song, album or year" autocomplete="off" enterkeyhint="search" aria-label="Search songs">
+        <input type="search" id="q" placeholder="Artist, song, album or year" autocomplete="off" enterkeyhint="search" aria-label="Search songs" data-i18n-ph="searchPh" data-i18n-aria="searchAria">
       </div>
       <p class="dim" id="qInfo"></p>
       <div class="row keys">
-        <button class="btn" id="playAll"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play all</button>
+        <button class="btn" id="playAll" data-i18n="playAll"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play all</button>
         <button class="btn" id="shuffle"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3l4 4-4 4V8h-2.6l-3.1 4 3.1 4H17v-3l4 4-4 4v-3h-3.6l-3.9-5-3.9 5H3v-2h2.6l3.1-4-3.1-4H3V6h3.6l3.9 5 3.9-5H17z"/></svg>Shuffle all</button>
       </div>
       <ol class="results" id="results"></ol>
-      <button class="btn hidden" id="more">Show more</button>
+      <button class="btn hidden" id="more" data-i18n="more">Show more</button>
     </div>
   </section>
 
   <!-- Now playing: the song on the turntable, with transport keys and what comes next -->
   <section id="nowPlaying" class="hidden">
-    <button class="btn small back" id="pBack"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.4 5.4L14 4l-8 8 8 8 1.4-1.4L8.8 12z"/></svg>Songs</button>
+    <button class="btn small back" id="pBack" data-i18n="back"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.4 5.4L14 4l-8 8 8 8 1.4-1.4L8.8 12z"/></svg>Songs</button>
     <div class="table-deck">
       <div class="deck" id="pDeck">
         <div class="platter" aria-hidden="true"></div>
-        <button class="disc" id="pDisc" aria-label="Play or pause"><span class="vinyl"><span class="label"><img id="pCover" class="hidden" alt=""></span></span><span class="disc-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="pDiscIcon" d="M8 5v14l11-7z"/></svg></span></button>
+        <button class="disc" id="pDisc" aria-label="Play or pause" data-i18n-aria="playPause"><span class="vinyl"><span class="label"><img id="pCover" class="hidden" alt=""></span></span><span class="disc-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="pDiscIcon" d="M8 5v14l11-7z"/></svg></span></button>
         <div class="arm-base" aria-hidden="true"></div>
         <div class="arm" aria-hidden="true"></div>
       </div>
@@ -196,17 +199,17 @@
       <div class="title" id="pTitle"></div>
       <div id="pArtist"></div>
       <div class="dim" id="pAlbum"></div>
-      <div class="seek"><span id="pTime">0:00</span><input type="range" id="pSeek" min="0" max="1000" value="0" aria-label="Position in song"><span id="pDur">0:00</span></div>
+      <div class="seek"><span id="pTime">0:00</span><input type="range" id="pSeek" min="0" max="1000" value="0" aria-label="Position in song" data-i18n-aria="seekAria"><span id="pDur">0:00</span></div>
       <div class="row keys">
-        <button class="btn" id="prev" aria-label="Previous song"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6l-8.5 6L18 18zM6 6h2v12H6z"/></svg></button>
-        <button class="btn primary" id="pPlay" aria-label="Play or pause"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path id="pPlayIcon" d="M8 5v14l11-7z"/></svg></button>
-        <button class="btn" id="pNext" aria-label="Next song"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l8.5 6L6 18zM16 6h2v12h-2z"/></svg></button>
+        <button class="btn" id="prev" aria-label="Previous song" data-i18n-aria="prevSong"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6l-8.5 6L18 18zM6 6h2v12H6z"/></svg></button>
+        <button class="btn primary" id="pPlay" aria-label="Play or pause" data-i18n-aria="playPause"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path id="pPlayIcon" d="M8 5v14l11-7z"/></svg></button>
+        <button class="btn" id="pNext" aria-label="Next song" data-i18n-aria="nextSong"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l8.5 6L6 18zM16 6h2v12h-2z"/></svg></button>
       </div>
     </div>
     <div class="jcard">
-      <h2>Up next <span id="queueInfo"></span></h2>
+      <h2><span data-i18n="upNext">Up next</span> <span id="queueInfo"></span></h2>
       <ol class="timeline pick" id="upNext"></ol>
-      <p class="dim" id="upNextEmpty">This is the last song in the list.</p>
+      <p class="dim" id="upNextEmpty" data-i18n="lastSong">This is the last song in the list.</p>
     </div>
   </section>
 
@@ -217,23 +220,24 @@
 <div id="dock" class="dock hidden">
   <div class="dock-in">
     <div class="dock-line"><div id="dockBar"></div></div>
-    <button class="dock-open" id="dockOpen" aria-label="Open the player">
+    <button class="dock-open" id="dockOpen" aria-label="Open the player" data-i18n-aria="openPlayer">
       <span class="mini" id="dockDisc"><img id="dockCover" class="hidden" alt=""></span>
       <span class="dock-text"><span class="dock-title" id="dockTitle"></span><span class="dock-artist" id="dockArtist"></span></span>
     </button>
-    <button class="btn icon primary" id="dockPlay" aria-label="Play or pause"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path id="dockPlayIcon" d="M8 5v14l11-7z"/></svg></button>
-    <button class="btn icon" id="dockNext" aria-label="Next song"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l8.5 6L6 18zM16 6h2v12h-2z"/></svg></button>
+    <button class="btn icon primary" id="dockPlay" aria-label="Play or pause" data-i18n-aria="playPause"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path id="dockPlayIcon" d="M8 5v14l11-7z"/></svg></button>
+    <button class="btn icon" id="dockNext" aria-label="Next song" data-i18n-aria="nextSong"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l8.5 6L6 18zM16 6h2v12h-2z"/></svg></button>
   </div>
 </div>
 
-<script src="js/core.js?v=6"></script>
-<script src="js/tags.js?v=6"></script>
-<script src="js/library.js?v=6"></script>
-<script src="js/game.js?v=6"></script>
-<script src="js/player.js?v=6"></script>
-<script src="js/keys.js?v=6"></script>
-<script src="js/turntable.js?v=6"></script>
-<script src="js/charts.js?v=6"></script>
-<script src="js/app.js?v=6"></script>
+<script src="js/core.js?v=7"></script>
+<script src="js/i18n.js?v=7"></script>
+<script src="js/tags.js?v=7"></script>
+<script src="js/library.js?v=7"></script>
+<script src="js/game.js?v=7"></script>
+<script src="js/player.js?v=7"></script>
+<script src="js/keys.js?v=7"></script>
+<script src="js/turntable.js?v=7"></script>
+<script src="js/charts.js?v=7"></script>
+<script src="js/app.js?v=7"></script>
 </body>
 </html>

@@ -48,7 +48,7 @@ const b64url = bytes => btoa(String.fromCharCode(...new Uint8Array(bytes))).repl
 async function signIn() {
   if (!CLIENT_ID) {
     const id = $('clientId').value.trim();
-    if (!id) return error('Enter the client ID first.');
+    if (!id) return error(tt('enterClientId'));
     store.set('clientId', id);
   }
   const verifier = b64url(crypto.getRandomValues(new Uint8Array(48)));
@@ -76,19 +76,19 @@ async function completeSignIn() {
   if (q.has('error')) throw new Error(q.get('error_description') || q.get('error'));
   const pkce = JSON.parse(sessionStorage.getItem('popster.pkce') || 'null');
   sessionStorage.removeItem('popster.pkce');
-  if (!pkce || pkce.state !== q.get('state')) throw new Error('Sign-in did not complete. Please try again.');
+  if (!pkce || pkce.state !== q.get('state')) throw new Error(tt('signInIncomplete'));
   await requestToken({ grant_type: 'authorization_code', code: q.get('code'), redirect_uri: REDIRECT, code_verifier: pkce.verifier });
 }
 
 async function accessToken() {
   const t = store.get('token');
-  if (!t) throw new Error('Not signed in.');
+  if (!t) throw new Error(tt('notSignedIn'));
   if (Date.now() < t.expires) return t.access;
   try {
     await requestToken({ grant_type: 'refresh_token', refresh_token: t.refresh, scope: SCOPE });
   } catch {
     signOut();
-    throw new Error('Your session expired. Please sign in again.');
+    throw new Error(tt('expired'));
   }
   return store.get('token').access;
 }

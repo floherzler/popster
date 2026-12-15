@@ -12,13 +12,13 @@ function render() {
   const unreadable = lib.tracks.filter(t => t.length >= 9 && !t[8]).length;
   const noYear = lib.tracks.filter(t => t.length >= 9 && !validYear(t[2])).length;
   show('retry', noYear && !unread && !detailsRunning);
-  $('retry').textContent = 'Try again for the ' + noYear.toLocaleString() + ' songs without a year';
+  $('retry').textContent = tt('retry', { n: fmt(noYear) });
   $('export').disabled = !n || detailsRunning;
   // Setup runs in order: folder link first, then the song list; the game unlocks when both are there.
   const linked = !!store.get('shareLink');
   show('linkEdit', !linked || editingLink);
   show('linkDone', linked && !editingLink);
-  $('linkShort').textContent = 'Connected · ' + (store.get('shareLink') || '').replace(/^https?:\/\//, '').slice(0, 26) + '…';
+  $('linkShort').textContent = tt('connected') + ' · ' + (store.get('shareLink') || '').replace(/^https?:\/\//, '').slice(0, 26) + '…';
   $('stepLink').classList.toggle('done', linked && !editingLink);
   $('stepList').classList.toggle('locked', !linked);
   $('stepList').classList.toggle('done', !!n);
@@ -42,18 +42,18 @@ function render() {
   if (unread || detailsRunning) $('scanFold').open = true;
   $('details').disabled = !n || (!unread && !detailsRunning);
   $('libInfo').textContent = n
-    ? n.toLocaleString() + ' songs, ' + dated.toLocaleString() + ' with a year'
-      + (unread ? ', details not read yet for ' + unread.toLocaleString() : '')
-      + (unreadable ? ', ' + unreadable.toLocaleString() + ' could not be read' : '')
-      + (lib.scanned ? ' · scanned ' + lib.scanned : '')
-    : linked ? 'Load the song list file you were sent. It is then kept in this browser.' : 'Connect the music folder first.';
-  $('libSummary').textContent = n ? n.toLocaleString() + ' songs' + (unread ? ' · details missing' : '') : 'no song list';
+    ? tt('libLine', { n: fmt(n), d: fmt(dated) })
+      + (unread ? tt('libNotRead', { n: fmt(unread) }) : '')
+      + (unreadable ? tt('libUnreadable', { n: fmt(unreadable) }) : '')
+      + (lib.scanned ? tt('libScanned', { d: new Date(lib.scanned).toLocaleDateString(loc()) }) : '')
+    : linked ? tt('libLoadHint') : tt('libConnectFirst');
+  $('libSummary').textContent = n ? tt('libSongs', { n: fmt(n) }) + (unread ? tt('libDetailsMissing') : '') : tt('libNone');
   // The library section opens by itself while there is work to do there; otherwise it remembers its state.
   $('libFold').open = !linked || editingLink || !n || !!unread || detailsRunning || store.get('fold.libFold') === true;
   updateMatches();
   // Show which other file types the scan ignored, so a missing format is easy to spot.
   const other = Object.entries(lib.skipped || {}).sort((a, b) => b[1] - a[1]).slice(0, 8);
-  if (other.length) $('libInfo').textContent += '. Ignored files: ' + other.map(([e, c]) => '.' + e + ' ' + c.toLocaleString()).join(', ');
+  if (other.length) $('libInfo').textContent += tt('libIgnored') + other.map(([e, c]) => '.' + e + ' ' + c.toLocaleString(loc())).join(', ');
 }
 
 $('signIn').onclick = () => signIn().catch(e => error(e.message));
@@ -83,6 +83,16 @@ const paintPlayWith = () => { $('withCards').classList.toggle('on', !solo); $('w
 $('withCards').onclick = () => { solo = false; store.set('solo', false); paintPlayWith(); };
 $('withTyping').onclick = () => { solo = true; store.set('solo', true); paintPlayWith(); };
 paintPlayWith();
+// Language: switch all texts at once; the choice is remembered on this device.
+for (const b of document.querySelectorAll('#langSwitch button')) b.onclick = () => {
+  lang = b.dataset.lang;
+  store.set('lang', lang);
+  applyStatic();
+  const playing = inGame;
+  if (!playing) render(); else updateMatches();
+  if (P.current) showCurrent();
+};
+applyStatic();
 // In the guess form, Enter moves to the next field and reveals after the last one.
 $('guessBox').onsubmit = e => e.preventDefault();
 $('guessBox').addEventListener('keydown', e => {
