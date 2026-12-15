@@ -299,3 +299,7 @@ button.btn.icon { flex: none; width: 46px; height: 42px; margin: 0 0 4px; paddin
 .lang-switch button.on { color: var(--lcd); text-shadow: 0 0 6px #ffb34799; background: linear-gradient(180deg, #1f1606, #140e04); }
 .lang-switch button:focus-visible { outline: 2px solid var(--lcd); outline-offset: 1px; }
 @media (max-width: 380px) { .lang-switch { right: 12px; } .lang-switch button { min-width: 26px; } }
+
+/* Start keys and the surprise theme shown above the record */
+.start-keys .surprise { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; }
+.theme { margin: 0 0 8px; text-align: center; font: .8rem var(--mono); color: var(--lcd); text-transform: uppercase; letter-spacing: .08em; text-shadow: 0 1px 3px #000c; }

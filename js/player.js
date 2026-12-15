@@ -72,6 +72,9 @@ function renderResults() {
   $('playAll').disabled = !P.results.length;
   setLabel($('shuffle'), q ? tt('shuffle') : tt('shuffleAll'));
   $('shuffle').disabled = q ? !P.results.length : !lib.tracks.length;
+  $('random').disabled = !lib.tracks.length;
+  // Searching: play or shuffle the results. Not searching: shuffle everything or jump to a random song.
+  show('playAll', !!q); show('random', !q);
   const frag = document.createDocumentFragment();
   P.results.slice(0, P.shown).forEach((t, n) => {
     const i = info(t), li = document.createElement('li'), b = document.createElement('button');
@@ -267,6 +270,8 @@ $('results').onclick = e => { const b = e.target.closest('.song'); if (b) playLi
 $('more').onclick = () => { P.shown += PAGE; renderResults(); };
 $('playAll').onclick = () => playList(P.results, 0);
 $('shuffle').onclick = () => playList(shuffled($('q').value.trim() ? P.results : lib.tracks), 0);
+// Straight to the turntable with a random song from the whole library; Next brings another one.
+$('random').onclick = () => { playList(shuffled(lib.tracks), 0); openNowPlaying(true); };
 $('dockOpen').onclick = () => { tab = 'player'; store.set('tab', tab); openNowPlaying(true); };
 $('dockPlay').onclick = togglePlay;
 $('dockNext').onclick = next;

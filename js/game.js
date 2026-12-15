@@ -3,7 +3,7 @@
 /* ---------- Game ---------- */
 
 const audio = $('audio');
-let song = null, pool = [], played = [];
+let song = null, pool = [], deck = [], played = [];
 
 function songFromPath(path) {
   const parts = path.split('/');
@@ -90,17 +90,61 @@ function updateMatches() {
   $('modeSummary').textContent = mode.length ? mode.join(' · ') : tt('allSongs');
   $('matchInfo').textContent = tt('matches', { n }) + (unread && (f.years || f.genre) ? tt('matchNote') : '');
   $('start').disabled = !n || detailsRunning;
+  $('surprise').disabled = detailsRunning || !lib.tracks.some(t => validYear(t[2]));
   paintYears();
   drawStats();
 }
 
-async function startGame() {
+/* Surprise me: a random theme that at least SURPRISE_MIN songs with a year fit. It is used for this
+   round only; the game mode set above stays as it was. */
+const SURPRISE_MIN = 10;
+function genreWords(dated) {
+  const count = new Map();
+  for (const t of dated) for (const g of new Set(String(t[6] || '').split(/[;,/|]+/).map(s => s.trim()).filter(s => s.length > 2))) {
+    const e = count.get(g.toLowerCase()) || { name: g, n: 0 };
+    e.n++; count.set(g.toLowerCase(), e);
+  }
+  return [...count.values()].filter(e => e.n >= 30);
+}
+function surpriseTheme() {
+  const dated = lib.tracks.filter(t => validYear(t[2]));
+  if (!dated.length) return null;
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const decades = [...new Set(dated.map(t => Math.floor(t[2] / 10) * 10))], years = [...new Set(dated.map(t => t[2]))];
+  const letters = [...new Set(dated.map(letterOf))], genres = genreWords(dated), now = new Date().getFullYear();
+  const f = (o = {}) => ({ letters: new Set(), from: 0, to: 9999, years: false, outside: false, genre: '', ...o });
+  const span = (from, to) => ({ years: true, from, to });
+  const themes = [
+    () => { const d = pick(decades); return [f(span(d, d + 9)), tt('thDecade', { d })]; },
+    () => { const n = pick([10, 20, 25, 30, 40, 50]), y = now - n; return [f(span(y, y)), tt('thAgo', { n, y })]; },
+    () => { const y = pick(years); return [f(span(y, y)), tt('thYear', { y })]; },
+    () => { const L = pick(letters); return [f({ letters: new Set([L]) }), L === '#' ? tt('thDigit') : tt('thLetter', { L })]; },
+    () => { const g = pick(genres); return g && [f({ genre: g.name.toLowerCase() }), g.name]; },
+    () => { const g = pick(genres), d = pick(decades); return g && [f({ ...span(d, d + 9), genre: g.name.toLowerCase() }), g.name + ' · ' + tt('thDecade', { d })]; },
+    () => { const y = pick([1970, 1980, 1990]); return [f(span(0, y - 1)), tt('thBefore', { y })]; },
+    () => { const y = pick([2000, 2005, 2010]); return [f(span(y, 9999)), tt('thSince', { y })]; },
+  ];
+  for (let i = 0; i < 80; i++) {
+    const r = pick(themes)();
+    if (!r) continue;
+    const fit = dated.filter(t => matches(t, r[0]));
+    if (fit.length >= SURPRISE_MIN) return { pool: fit, label: r[1] };
+  }
+  return { pool: dated, label: tt('allSongs') };
+}
+
+async function startGame(surprise = false) {
   error('');
   try {
     await ensureShare();
   } catch (e) { return error(tt('shareOpenFail') + e.message); }
-  pool = lib.tracks.filter(t => matches(t, filters()));
+  const theme = surprise ? surpriseTheme() : null;
+  pool = theme ? theme.pool : lib.tracks.filter(t => matches(t, filters()));
   if (!pool.length) return error(tt('noMatch'));
+  $('theme').textContent = theme ? tt('surpriseIs', { x: theme.label, n: fmt(pool.length) }) : '';
+  show('theme', !!theme);
+  // Songs come from a shuffled deck, so none repeats until every matching song has played.
+  deck = [];
   played = [];
   renderTimeline();
   playerStop();
@@ -128,7 +172,8 @@ async function nextSong() {
   error('');
   try {
     for (let i = 0; i < 10 && !song; i++) {
-      const [id, path] = pool[Math.floor(Math.random() * pool.length)];
+      if (!deck.length) deck = shuffled(pool);
+      const [id, path] = deck.pop();
       // Fetch the item now: play links expire after about an hour, so they are never stored.
       const item = await graph('/drives/' + lib.driveId + '/items/' + id);
       const src = item['@microsoft.graph.downloadUrl'];

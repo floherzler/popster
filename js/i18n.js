@@ -64,6 +64,10 @@ const STR = {
     qCount: v => v.n === 1 ? '1 song' : fmt(v.n) + ' songs', noResults: 'No songs found.',
     noPlayLink: 'OneDrive gave no play link for this song.', skipping: 'Could not play "{t}", skipping it.',
     cantPlay: 'This song could not be played.',
+    surprise: 'Surprise me', surpriseTitle: 'Play a random theme, like one decade, one genre or one letter',
+    surpriseIs: 'Surprise: {x} · {n} songs', randomSong: 'Random song',
+    thDecade: 'the {d}s', thAgo: '{n} years ago: {y}', thYear: 'only {y}', thLetter: 'artists starting with {L}',
+    thDigit: 'artists starting with a digit', thBefore: 'before {y}', thSince: '{y} and later',
   },
   de: {
     tabGame: 'Spiel', tabPlayer: 'Player', langAria: 'Sprache',
@@ -88,7 +92,7 @@ const STR = {
     replay: 'Nochmal', replayTitle: 'Von vorn abspielen', reveal: 'Auflösen', skip: 'Weiter', skipTitle: 'Song überspringen',
     hideAgain: 'Verbergen', nextSong: 'Nächster Song', played: 'Bisher gespielt',
     timelineEmpty: 'Aufgelöste Songs reihen sich hier nach Jahr auf.', quit: 'Runde beenden',
-    searchPh: 'Künstler, Song, Album oder Jahr', searchAria: 'Songs suchen', playAll: 'Alle abspielen', shuffle: 'Zufällig', shuffleAll: 'Alle zufällig',
+    searchPh: 'Künstler, Song, Album oder Jahr', searchAria: 'Songs suchen', playAll: 'Alle abspielen', shuffle: 'Mischen', shuffleAll: 'Alle mischen',
     more: 'Mehr zeigen', back: 'Songs', seekAria: 'Position im Song', prevSong: 'Vorheriger Song', upNext: 'Als Nächstes',
     lastSong: 'Das ist der letzte Song der Liste.', openPlayer: 'Player öffnen',
     libLine: '{n} Songs, {d} mit Jahr', libNotRead: ', Details fehlen noch für {n}', libUnreadable: ', {n} nicht lesbar',
@@ -120,6 +124,10 @@ const STR = {
     qCount: v => v.n === 1 ? '1 Song' : fmt(v.n) + ' Songs', noResults: 'Keine Songs gefunden.',
     noPlayLink: 'OneDrive hat für diesen Song keinen Abspiel-Link geliefert.', skipping: '„{t}“ ließ sich nicht abspielen und wird übersprungen.',
     cantPlay: 'Dieser Song lässt sich nicht abspielen.',
+    surprise: 'Überrasch mich', surpriseTitle: 'Ein zufälliges Thema, z. B. ein Jahrzehnt, ein Genre oder ein Buchstabe',
+    surpriseIs: 'Überraschung: {x} · {n} Songs', randomSong: 'Zufallssong',
+    thDecade: 'die {d}er', thAgo: 'vor {n} Jahren: {y}', thYear: 'nur {y}', thLetter: 'Künstler mit {L}',
+    thDigit: 'Künstler mit Ziffer', thBefore: 'vor {y}', thSince: 'ab {y}',
   },
 };
 
