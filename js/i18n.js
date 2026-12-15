@@ -68,6 +68,8 @@ const STR = {
     surpriseIs: 'Surprise: {x} · {n} songs', randomSong: 'Random song',
     thDecade: 'the {d}s', thAgo: '{n} years ago: {y}', thYear: 'only {y}', thLetter: 'artists starting with {L}',
     thDigit: 'artists starting with a digit', thBefore: 'before {y}', thSince: '{y} and later',
+    rwKey: '◀◀ Rewind through the years', rwGo: '◀◀ Rewind', rwPause: '❚❚ Pause', rwPlay: '▶ Play {y}',
+    rwCount: v => v.n === '1' ? '1 song' : v.n + ' songs', rwHint: 'Turn the wheel to travel', close: 'Close',
   },
   de: {
     tabGame: 'Spiel', tabPlayer: 'Player', langAria: 'Sprache',
@@ -128,6 +130,8 @@ const STR = {
     surpriseIs: 'Überraschung: {x} · {n} Songs', randomSong: 'Zufallssong',
     thDecade: 'die {d}er', thAgo: 'vor {n} Jahren: {y}', thYear: 'nur {y}', thLetter: 'Künstler mit {L}',
     thDigit: 'Künstler mit Ziffer', thBefore: 'vor {y}', thSince: 'ab {y}',
+    rwKey: '◀◀ Zeitreise durch die Jahre', rwGo: '◀◀ Zurück', rwPause: '❚❚ Pause', rwPlay: '▶ {y} spielen',
+    rwCount: v => v.n === '1' ? '1 Song' : v.n + ' Songs', rwHint: 'Dreh am Rad, um zu reisen', close: 'Schließen',
   },
 };
 

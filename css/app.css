@@ -303,3 +303,22 @@ button.btn.icon { flex: none; width: 46px; height: 42px; margin: 0 0 4px; paddin
 /* Start keys and the surprise theme shown above the record */
 .start-keys .surprise { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; }
 .theme { margin: 0 0 8px; text-align: center; font: .8rem var(--mono); color: var(--lcd); text-transform: uppercase; letter-spacing: .08em; text-shadow: 0 1px 3px #000c; }
+
+/* Rewind: full-screen neon flight through the years */
+.rewind-key { width: 100%; margin-top: 10px; letter-spacing: .14em; }
+body.rewinding { overflow: hidden; }
+.rewind { position: fixed; inset: 0; z-index: 50; background: #05030b; color: #d8f6ff; font-family: var(--mono); touch-action: none; user-select: none; -webkit-user-select: none; }
+.rewind canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.rw-crt { position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(to bottom, #0000 0 2px, #0003 2px 3px), radial-gradient(ellipse at center, #0000 55%, #000a 100%); }
+.rw-head { position: absolute; top: 4%; left: 0; right: 0; text-align: center; pointer-events: none; }
+.rw-tag { font-size: 12px; letter-spacing: .5em; text-transform: uppercase; color: #ff4fb4; text-shadow: 0 0 6px #ff2d9a, 0 0 16px #ff2d9a88; }
+.rw-year { font-size: 64px; line-height: 1; margin-top: 6px; color: #e9fdff; letter-spacing: .06em; text-shadow: 0 0 4px #fff, 0 0 12px #2ef2ff, 0 0 28px #2ef2ff, 0 0 48px #1a8cff88; }
+.rw-count { font-size: 11px; letter-spacing: .3em; text-transform: uppercase; color: #7fdcff; opacity: .8; margin-top: 4px; text-shadow: 0 0 6px #2ef2ff; }
+.rw-keys { position: absolute; left: 0; right: 0; bottom: 178px; display: flex; justify-content: center; gap: 12px; }
+.rewind button { font: 15px var(--mono); letter-spacing: .18em; text-transform: uppercase; color: #e9fdff; background: #0a0716cc; border: 1px solid #2ef2ff; border-radius: 6px; min-height: 46px; padding: 0 18px;
+  box-shadow: 0 0 8px #2ef2ff88, inset 0 0 10px #2ef2ff33; text-shadow: 0 0 6px #2ef2ff; cursor: pointer; }
+.rewind button.hot { border-color: #ff4fb4; box-shadow: 0 0 10px #ff2d9a99, inset 0 0 12px #ff2d9a44; text-shadow: 0 0 6px #ff2d9a; }
+.rewind button:disabled { opacity: .4; }
+.rewind .rw-close { position: absolute; top: 14px; left: 14px; width: 46px; padding: 0; font-size: 18px; letter-spacing: 0; }
+.rw-hint { position: absolute; left: 0; right: 0; bottom: 138px; margin: 0; text-align: center; font-size: 11px; letter-spacing: .3em; text-transform: uppercase; color: #7fdcff; opacity: .75; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { #rwGo { display: none; } }

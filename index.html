@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Share+Tech+Mono&display=swap">
 <title>Popstar</title>
-<link rel="stylesheet" href="css/app.css?v=8">
+<link rel="stylesheet" href="css/app.css?v=9">
 </head>
 <body>
 <main>
@@ -104,6 +104,7 @@
     <h2 data-i18n="songsPerYear">Songs per year</h2>
     <p class="dim" id="statsInfo"></p>
     <svg id="yearChart" viewBox="0 0 480 190" role="img" aria-label="Bar chart of songs per release year"></svg>
+    <button class="btn rewind-key" id="rewindKey" data-i18n="rwKey">◀◀ Rewind through the years</button>
     <details class="fold" id="radarFold">
     <summary><h3 data-i18n="radarTitle">Artist letter and year</h3></summary>
     <p class="dim" data-i18n="radarHint">One wedge per letter, the year grows outwards from the centre, and darker means more songs. The orange line is each letter's median year.</p>
@@ -221,6 +222,15 @@
   <audio id="audio" preload="auto"></audio>
 </main>
 
+<!-- Rewind: a flight back through the years, every song a star -->
+<div id="rewind" class="rewind hidden" role="dialog" aria-label="Rewind">
+  <canvas id="rwCanvas"></canvas><div class="rw-crt" aria-hidden="true"></div>
+  <button class="rw-close" id="rwClose" aria-label="Close" data-i18n-aria="close">✕</button>
+  <div class="rw-head"><div class="rw-tag">◀◀ Popstar Rewind</div><div class="rw-year" id="rwYear"></div><div class="rw-count" id="rwCount"></div></div>
+  <div class="rw-keys"><button id="rwGo">Rewind</button><button class="hot" id="rwPlay">Play</button></div>
+  <p class="rw-hint" id="rwHint" data-i18n="rwHint">Turn the wheel to travel</p>
+</div>
+
 <!-- Mini player at the bottom while browsing -->
 <div id="dock" class="dock hidden">
   <div class="dock-in">
@@ -234,15 +244,16 @@
   </div>
 </div>
 
-<script src="js/core.js?v=8"></script>
-<script src="js/i18n.js?v=8"></script>
-<script src="js/tags.js?v=8"></script>
-<script src="js/library.js?v=8"></script>
-<script src="js/game.js?v=8"></script>
-<script src="js/player.js?v=8"></script>
-<script src="js/keys.js?v=8"></script>
-<script src="js/turntable.js?v=8"></script>
-<script src="js/charts.js?v=8"></script>
-<script src="js/app.js?v=8"></script>
+<script src="js/core.js?v=9"></script>
+<script src="js/i18n.js?v=9"></script>
+<script src="js/tags.js?v=9"></script>
+<script src="js/library.js?v=9"></script>
+<script src="js/game.js?v=9"></script>
+<script src="js/player.js?v=9"></script>
+<script src="js/keys.js?v=9"></script>
+<script src="js/turntable.js?v=9"></script>
+<script src="js/charts.js?v=9"></script>
+<script src="js/rewind.js?v=9"></script>
+<script src="js/app.js?v=9"></script>
 </body>
 </html>
