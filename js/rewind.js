@@ -56,7 +56,7 @@
   const dialR = () => Math.max(W * .9, 330), dialTop = () => H - 112;
   const pxPerYear = () => dialR() * DEG * Math.PI / 180;
   // Years per second in the automatic flight: slower where there are many songs.
-  const flightSpeed = y => 14 / Math.sqrt(1 + (perYear.get(Math.floor(y)) || 0) / 60);
+  const flightSpeed = y => 8 / Math.sqrt(1 + (perYear.get(Math.floor(y)) || 0) / 60);
 
   /* ---- Lit songs: only from the year on the counter ---- */
   function spawnLabel(now) {
@@ -72,16 +72,16 @@
     if (!cand.length) return;
     const [s, r, x, y] = cand[(Math.random() * cand.length) | 0];
     // The text goes on the side with more room, so the edge does not cut it off.
-    labels.push({ s, born: now, life: flying ? 1.7 : 3.2, r0: r, y, side: W - x > x ? 1 : -1 });
-    nextLabel = now + (flying ? 700 : 1100);
+    labels.push({ s, born: now, life: flying ? 2.6 : 3.2, r0: r, y, side: W - x > x ? 1 : -1 });
+    nextLabel = now + (flying ? 650 : 1100);
   }
 
   function fit(t, w) { if (g.measureText(t).width <= w) return t; while (t.length > 3 && g.measureText(t + '…').width > w) t = t.slice(0, -1); return t + '…'; }
 
   function drawLabel(l, now) {
     const s = l.s, age = (now - l.born) / 1000;
-    // Two years further on, the label goes quickly, so names never lag far behind the counter.
-    if (Math.abs(s.y - yearNow()) > 2 && l.life > age + .3) l.life = age + .3;
+    // Some years further on, the label goes quickly, so names never lag far behind the counter.
+    if (Math.abs(s.y - yearNow()) > 4 && l.life > age + .3) l.life = age + .3;
     if (age > l.life) return false;
     // A lit song drifts outwards slowly on its own clock, so it stays readable however fast the flight is.
     const r = l.r0 * (1 + age * .25), x = cx0 + s.cx * r, y = cy0 + s.cy * r;
