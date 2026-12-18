@@ -10,7 +10,7 @@
   const box = $('rewind'), c = $('rwCanvas'), g = c.getContext('2d');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const NEON = ['#2ef2ff', '#ff4fb4', '#ffb347', '#a77bff'];
-  const FONT = '"Share Tech Mono", monospace';
+  const FONT = '"Permanent Marker", cursive';
   let stars = [], perYear = new Map(), byYear = new Map(), builtFor = null, MIN_Y = 1950, MAX_Y = 2025;
   let W, H, F, cx0, cy0, haze, open = false, running = false;
   let cam = 0, prevCam = 0, vel = 0, flying = false, dragging = false, snapTo = null, intro = 1, last = 0;
