@@ -340,3 +340,14 @@ button.btn:not(.rewind-key) { letter-spacing: .08em; }
   #libFold > summary .sum { grid-row: 2; margin-left: 0; text-align: left; font-size: .82rem; }
   #libFold > summary::after { grid-area: 1 / 2 / 3; }
 }
+
+/* Player filters are independent of the game settings. */
+#playerFilters { margin-top: 12px; }
+#playerFilters h3 { margin: 0; color: var(--text); }
+#playerFilters .sum { color: var(--lcd); }
+#genres { max-height: 26vh; overflow-y: auto; margin: 8px 0; padding: 0 10px; background: #100e0b; border-radius: 6px; }
+#genres label { display: flex; align-items: center; gap: 10px; min-height: 42px; margin: 0; cursor: pointer; color: var(--text); text-transform: none; letter-spacing: normal; overflow-wrap: anywhere; }
+#genres input { flex: none; width: 18px; height: 18px; accent-color: var(--accent-2); }
+#genres span { margin-left: auto; color: var(--dim); }
+#player .keys:has(#playAll:not(.hidden)) { flex-wrap: wrap; }
+#player .keys:has(#playAll:not(.hidden)) #random { flex-basis: 100%; margin-top: 0; }

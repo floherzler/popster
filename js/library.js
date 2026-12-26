@@ -7,6 +7,7 @@
    page and other devices can start without scanning. */
 
 let lib = { driveId: null, tracks: [] };
+let tagRevision = 0;
 
 const shareId = link => 'u!' + btoa(unescape(encodeURIComponent(link))).replace(/=+$/, '').replace(/\//g, '_').replace(/\+/g, '-');
 
@@ -95,6 +96,7 @@ async function readDetails() {
   const finish = (t, tags, ok) => {
     const fb = songFromPath(t[1]);
     t.splice(2, 7, tags.year || 0, tags.artist || fb.artist, tags.title || fb.title, tags.album || fb.album, tags.genre || '', tags.duration || 0, ok ? 1 : 0);
+    tagRevision++;
     done++; sinceSave++;
   };
   const failed = (t, e) => {

@@ -20,13 +20,100 @@ function info(t) {
   return { title: t[4] || f.title, artist: t[3] || f.artist, album: t[5] || f.album, year: validYear(t[2]) ? t[2] : '', seconds: t[7] || 0 };
 }
 
+const chosenGenres = new Set();
+let genreCounts, filterLanguage, indexedRevision;
+const hasYears = () => $('pFrom').value !== $('pFrom').min || $('pTo').value !== $('pTo').max;
+const filtering = () => chosenGenres.size || hasYears();
+const hasSelection = () => !!($('q').value.trim() || filtering());
+
+function indexGenres(t) {
+  const keys = new Set();
+  const names = String(t[6] || '').split(/[;,/|]+/).map(s => s.trim()).filter(Boolean);
+  for (const name of names.length ? names : ['']) {
+    const key = name.toLowerCase();
+    if (keys.has(key)) continue;
+    keys.add(key);
+    const genre = genreCounts.get(key) || { name, count: 0 };
+    genre.count++;
+    genreCounts.set(key, genre);
+  }
+  return [...keys];
+}
+
+function renderGenres() {
+  filterLanguage = lang;
+  const list = $('genres');
+  list.replaceChildren();
+  const entries = [...genreCounts].sort((a, b) => b[1].count - a[1].count || a[0].localeCompare(b[0]));
+  for (const [key, genre] of entries) {
+    const label = document.createElement('label'), input = document.createElement('input'), count = document.createElement('span');
+    input.type = 'checkbox';
+    input.value = key;
+    input.checked = chosenGenres.has(key);
+    count.textContent = fmt(genre.count);
+    label.append(input, genre.name || tt('unknownGenre'), count);
+    list.append(label);
+  }
+}
+
+function paintFilters() {
+  const a = $('pFrom'), b = $('pTo'), span = +b.max - +a.min || 1;
+  $('pDual').style.setProperty('--a', (a.value - a.min) / span * 100 + '%');
+  $('pDual').style.setProperty('--b', (b.value - a.min) / span * 100 + '%');
+  a.style.zIndex = a.value === b.max ? 2 : '';
+  const years = a.value === b.value ? a.value : a.value + '–' + b.value;
+  $('pRange').textContent = hasYears() ? years : tt('anyYear');
+  const names = [...chosenGenres].map(k => genreCounts.get(k).name || tt('unknownGenre'));
+  $('filterSummary').textContent = [hasYears() && years, names.join(', ') || tt('allGenres')].filter(Boolean).join(' · ');
+  $('clearFilters').disabled = !filtering();
+}
+
+$('genres').onchange = ({ target }) => {
+  if (target.checked) chosenGenres.add(target.value);
+  else chosenGenres.delete(target.value);
+  refreshSearch();
+};
+$('pFrom').oninput = $('pTo').oninput = ({ target }) => {
+  const a = $('pFrom'), b = $('pTo');
+  if (+a.value > +b.value) target.value = target === a ? b.value : a.value;
+  paintFilters();
+  onSearch();
+};
+$('clearFilters').onclick = () => {
+  chosenGenres.clear();
+  $('pFrom').value = $('pFrom').min;
+  $('pTo').value = $('pTo').max;
+  for (const input of $('genres').querySelectorAll('input')) input.checked = false;
+  refreshSearch();
+};
+
 function buildIndex() {
-  if (indexedTracks === lib.tracks) return;
+  if (indexedTracks === lib.tracks && indexedRevision === tagRevision) {
+    if (filterLanguage !== lang) renderGenres();
+    return;
+  }
+  const keep = indexedTracks === lib.tracks && hasYears();
+  if (indexedTracks !== lib.tracks) chosenGenres.clear();
+  indexedRevision = tagRevision;
+  genreCounts = new Map();
+  let lo = Infinity, hi = 0;
+
   indexedTracks = lib.tracks;
   searchIndex = lib.tracks.map(t => {
     const i = info(t);
-    return { t, i, artist: norm(i.artist), title: norm(i.title), hay: ' ' + norm([i.artist, i.title, i.album, i.year, t[1].replace(AUDIO_EXT, '')].join(' ')).replace(/[^\p{L}\p{N}]+/gu, ' ') };
+    if (i.year) { lo = Math.min(lo, i.year); hi = Math.max(hi, i.year); }
+    return { t, genres: indexGenres(t), i, artist: norm(i.artist), title: norm(i.title), hay: ' ' + norm([i.artist, i.title, i.album, i.year, t[1].replace(AUDIO_EXT, '')].join(' ')).replace(/[^\p{L}\p{N}]+/gu, ' ') };
   });
+  for (const key of chosenGenres) if (!genreCounts.has(key)) chosenGenres.delete(key);
+  renderGenres();
+  $('pMin').textContent = hi ? lo : '—';
+  $('pMax').textContent = hi || '—';
+  for (const input of [$('pFrom'), $('pTo')]) {
+    input.min = hi ? lo : 0;
+    input.max = hi;
+    input.disabled = lo >= hi;
+    if (!keep) input.value = input.id === 'pFrom' ? input.min : input.max;
+  }
 }
 
 /* Every word typed must appear somewhere (artist, title, album, year or folder names). Songs whose
@@ -34,10 +121,14 @@ function buildIndex() {
 function search(q) {
   buildIndex();
   const query = norm(q).replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
-  if (!query) return [];
-  const words = query.split(' ');
+  paintFilters();
+  if (!query && !filtering()) return [];
+  const years = hasYears(), from = +$('pFrom').value, to = +$('pTo').value;
+  const words = query ? query.split(' ') : [];
   const out = [];
   for (const e of searchIndex) {
+    if (years && (!e.i.year || e.i.year < from || e.i.year > to)) continue;
+    if (chosenGenres.size && !e.genres.some(key => chosenGenres.has(key))) continue;
     let score = 0, ok = true;
     for (const w of words) {
       if (e.hay.includes(' ' + w)) score += 2;
@@ -55,26 +146,31 @@ function search(q) {
 }
 
 let searchTimer = 0;
+function refreshSearch() {
+  clearTimeout(searchTimer);
+  searchTimer = 0;
+  store.set('q', $('q').value);
+  P.results = search($('q').value);
+  P.shown = PAGE;
+  renderResults();
+}
 function onSearch() {
   clearTimeout(searchTimer);
-  searchTimer = setTimeout(() => {
-    store.set('q', $('q').value);
-    P.results = search($('q').value);
-    P.shown = PAGE;
-    renderResults();
-  }, 120);
+  searchTimer = setTimeout(refreshSearch, 120);
+}
+function selection() {
+  if (searchTimer) refreshSearch();
+  return hasSelection() ? P.results : lib.tracks;
 }
 
 function renderResults() {
-  const q = $('q').value.trim(), list = $('results');
+  const active = hasSelection(), list = $('results');
   list.textContent = '';
-  $('qInfo').textContent = !q ? tt('qHint') : P.results.length ? tt('qCount', { n: P.results.length }) : tt('noResults');
+  $('qInfo').textContent = !active ? tt('qHint') : P.results.length ? tt('qCount', { n: P.results.length }) : tt('noResults');
   $('playAll').disabled = !P.results.length;
-  setLabel($('shuffle'), q ? tt('shuffle') : tt('shuffleAll'));
-  $('shuffle').disabled = q ? !P.results.length : !lib.tracks.length;
-  $('random').disabled = !lib.tracks.length;
-  // Searching: play or shuffle the results. Not searching: shuffle everything or jump to a random song.
-  show('playAll', !!q); show('random', !q);
+  setLabel($('shuffle'), active ? tt('shuffle') : tt('shuffleAll'));
+  $('shuffle').disabled = $('random').disabled = active ? !P.results.length : !lib.tracks.length;
+  show('playAll', active);
   const frag = document.createDocumentFragment();
   P.results.slice(0, P.shown).forEach((t, n) => {
     const i = info(t), li = document.createElement('li'), b = document.createElement('button');
@@ -99,6 +195,39 @@ function playList(list, index) {
   loadTrack(true);
 }
 
+// Keep just one short-lived Graph response in memory. Never refresh credentials
+// speculatively or wait for a failed prefetch before trying a normal load.
+let upcoming = null, linkTime = 0;
+const linkLifetime = 40 * 60 * 1000;
+const itemPath = t => '/drives/' + lib.driveId + '/items/' + t[0];
+function prepareNext() {
+  const t = P.queue[P.index + 1];
+  if (inGame || !P.loaded || !t || upcoming || !(store.get('token')?.expires > Date.now() + 60000)) return;
+  const entry = upcoming = { t, drive: lib.driveId, time: Date.now() };
+  graph(itemPath(t)).then(item => {
+    if (item['@microsoft.graph.downloadUrl']) entry.item = item;
+  }).catch(() => { /* Normal loading remains available. */ });
+}
+
+function playCurrent() {
+  if (audio.paused && Date.now() - linkTime >= linkLifetime) {
+    return loadTrack(true, audio.ended ? 0 : audio.currentTime);
+  }
+  const my = loadToken;
+  audio.play().catch(e => {
+    if (my !== loadToken || inGame || e.name === 'AbortError') return;
+    if (e.name === 'NotAllowedError') {
+      error(tt('resumePlayer'));
+      if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused';
+    } else if (!audio.error) error(tt('cantPlay'));
+  });
+}
+
+function syncPosition() {
+  if (inGame || !P.loaded || !Number.isFinite(audio.duration) || audio.duration <= 0) return;
+  try { navigator.mediaSession.setPositionState({ duration: audio.duration, position: audio.currentTime, playbackRate: audio.playbackRate }); } catch {}
+}
+
 async function loadTrack(autoplay, at = 0) {
   const t = P.queue[P.index];
   if (!t) return;
@@ -110,19 +239,38 @@ async function loadTrack(autoplay, at = 0) {
   P.current = { t, ...info(t) };
   showCurrent();
   try {
-    await ensureShare();
-    const item = await graph('/drives/' + lib.driveId + '/items/' + t[0]);
+    const cached = upcoming;
+    upcoming = null;
+    let item;
+    if (cached?.t === t && cached.drive === lib.driveId && Date.now() - cached.time < linkLifetime) item = cached.item;
+    if (!item) {
+      await ensureShare();
+      if (my !== loadToken) return;
+      try {
+        item = await graph(itemPath(t));
+      } catch (e) {
+        // A brief network handover can interrupt the request at a song boundary.
+        if (my !== loadToken || !(e instanceof TypeError)) throw e;
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        if (my !== loadToken) return;
+        item = await graph(itemPath(t));
+      }
+    }
     if (my !== loadToken) return;
     const src = item['@microsoft.graph.downloadUrl'];
     if (!src) throw new Error(tt('noPlayLink'));
+    linkTime = item === cached?.item ? cached.time : Date.now();
     audio.src = src;
     if (at) audio.currentTime = at;
     P.loaded = true;
-    if (autoplay) audio.play().catch(() => {});
+    if (autoplay) playCurrent();
     // The cover comes from the file's own tag, read after playback has started.
     readTags(src, item.size, item.name).then(tags => { if (my === loadToken && tags.cover) { setPlayerCover(tags.cover); updateMediaSession(); } }).catch(() => {});
   } catch (e) {
-    if (my === loadToken) error(e.message);
+    if (my === loadToken) {
+      error(e.message);
+      if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused';
+    }
   }
 }
 
@@ -178,19 +326,20 @@ function updateDock() {
 function togglePlay() {
   if (!P.current) return;
   if (!P.loaded) return loadTrack(true);
-  audio.paused ? audio.play().catch(() => {}) : audio.pause();
+  audio.paused ? playCurrent() : audio.pause();
 }
 function next() {
   if (P.index < P.queue.length - 1) { P.index++; loadTrack(true); }
 }
 function prev() {
-  if (audio.currentTime > 3 || P.index === 0) { audio.currentTime = 0; if (P.loaded && audio.paused) audio.play().catch(() => {}); return; }
+  if (audio.currentTime > 3 || P.index === 0) { audio.currentTime = 0; if (P.loaded && audio.paused) playCurrent(); return; }
   P.index--; loadTrack(true);
 }
 
 // Called when a game starts: the game takes over the audio element.
 function playerStop() {
   loadToken++;
+  upcoming = null;
   audio.pause();
   P.loaded = false;
   updateDock();
@@ -213,8 +362,18 @@ function updateMediaSession() {
 /* Lock-screen and headphone controls. In a game they only play and pause, and show no song details. */
 if ('mediaSession' in navigator) {
   const set = (action, fn) => { try { navigator.mediaSession.setActionHandler(action, fn); } catch {} };
-  set('play', () => audio.play().catch(() => {}));
-  set('pause', () => audio.pause());
+  set('play', () => {
+    if (inGame) audio.play().catch(() => {});
+    else if (P.current) {
+      if (!P.loaded) loadTrack(true);
+      else playCurrent();
+    }
+  });
+  set('pause', () => {
+    if (!inGame && !P.loaded) loadToken++; // Cancel any pending link request.
+    audio.pause();
+    navigator.mediaSession.playbackState = 'paused';
+  });
   set('nexttrack', () => { if (!inGame) next(); });
   set('previoustrack', () => { if (!inGame) prev(); });
   set('seekto', d => { if (!inGame && P.loaded) audio.currentTime = d.seekTime; });
@@ -232,7 +391,8 @@ audio.addEventListener('pause', () => {
   $('pDisc').classList.remove('spinning'); $('dockDisc').classList.remove('spinning');
   $('pPlayIcon').setAttribute('d', 'M8 5v14l11-7z'); $('dockPlayIcon').setAttribute('d', 'M8 5v14l11-7z');
   $('pDiscIcon').setAttribute('d', 'M8 5v14l11-7z');
-  if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused';
+  if ('mediaSession' in navigator && !(audio.ended && P.index + 1 < P.queue.length)) navigator.mediaSession.playbackState = 'paused';
+  syncPosition();
 });
 audio.addEventListener('timeupdate', () => {
   if (inGame || !P.loaded) return;
@@ -242,12 +402,15 @@ audio.addEventListener('timeupdate', () => {
   $('dockBar').style.width = 100 * p + '%';
   $('pDeck').style.setProperty('--p', p);
 });
-audio.addEventListener('loadedmetadata', () => {
+for (const event of ['loadedmetadata', 'seeked', 'playing']) audio.addEventListener(event, syncPosition);
+audio.addEventListener('playing', () => {
   if (inGame || !P.loaded) return;
-  try { navigator.mediaSession.setPositionState({ duration: audio.duration, position: audio.currentTime, playbackRate: 1 }); } catch {}
+  if ($('error').textContent === tt('resumePlayer')) error('');
+  if (audio.currentTime > 1) P.errors = 0;
+  prepareNext();
 });
 audio.addEventListener('ended', () => {
-  if (inGame) return;
+  if (inGame || !P.loaded || !audio.ended) return;
   P.errors = 0;
   if (P.index < P.queue.length - 1) next();
   else { $('pDeck').classList.remove('on'); }
@@ -262,16 +425,20 @@ audio.addEventListener('error', () => {
   if (P.errors < 4 && P.index < P.queue.length - 1) { error(tt('skipping', { t: P.current.title })); P.index++; return loadTrack(true); }
   error(tt('cantPlay'));
 });
-audio.addEventListener('playing', () => { if (!inGame && audio.currentTime > 1) P.errors = 0; });
+
 
 $('q').oninput = onSearch;
 $('q').onkeydown = e => { if (e.key === 'Enter') e.target.blur(); };
 $('results').onclick = e => { const b = e.target.closest('.song'); if (b) playList(P.results, Number(b.dataset.n)); };
 $('more').onclick = () => { P.shown += PAGE; renderResults(); };
-$('playAll').onclick = () => playList(P.results, 0);
-$('shuffle').onclick = () => playList(shuffled($('q').value.trim() ? P.results : lib.tracks), 0);
-// Straight to the turntable with a random song from the whole library; Next brings another one.
-$('random').onclick = () => { playList(shuffled(lib.tracks), 0); openNowPlaying(true); };
+$('playAll').onclick = () => playList(selection(), 0);
+$('shuffle').onclick = () => playList(shuffled(selection()), 0);
+$('random').onclick = () => {
+  const list = selection();
+  if (!list.length) return;
+  playList(shuffled(list), 0);
+  openNowPlaying(true);
+};
 $('dockOpen').onclick = () => { tab = 'player'; store.set('tab', tab); openNowPlaying(true); };
 $('dockPlay').onclick = togglePlay;
 $('dockNext').onclick = next;
